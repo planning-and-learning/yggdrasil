@@ -21,6 +21,7 @@
 #include "yggdrasil/formalism/declarations.hpp"
 #include "yggdrasil/formalism/values.hpp"
 
+#include <concepts>
 #include <cstddef>
 #include <ranges>
 #include <urd/elements/flat.hpp>
@@ -106,19 +107,6 @@ template<typename F>
 struct Hash<ygg::PackedRow<F>>
 {
     [[nodiscard]] hash_t operator()(const ygg::PackedRow<F>& row) const { return urd::hash_range(row); }
-};
-
-/// A stored row's fields read through its packed form: its values the packed row itself, its relation its slot's.
-template<typename F, urd::flat_vector<ygg::Value> data<ygg::Row<F>>::* Member>
-struct stored_field<Member, ygg::PackedRow<F>>
-{
-    [[nodiscard]] static ygg::PackedRow<F> read(const ygg::PackedRow<F>& row) noexcept { return row; }
-};
-
-template<typename F, urd::index<F> data<ygg::Row<F>>::* Member>
-struct stored_field<Member, ygg::PackedRow<F>>
-{
-    [[nodiscard]] static urd::index<F> read(const ygg::PackedRow<F>& row) noexcept { return row.relation(); }
 };
 
 }  // namespace urd

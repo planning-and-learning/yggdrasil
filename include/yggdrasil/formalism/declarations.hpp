@@ -10,6 +10,7 @@
 #ifndef YGG_FORMALISM_DECLARATIONS_HPP_
 #define YGG_FORMALISM_DECLARATIONS_HPP_
 
+#include "yggdrasil/formalism/values.hpp"
 #include "yggdrasil/semantics/canonicalization.hpp"
 
 #include <atomic>
@@ -74,19 +75,31 @@ template<typename F>
 class PackedRow;
 }  // namespace ygg
 
-/// What a lookup of a row hands out (urd::record_at, a repository's operator[] and at()): a reader of the row packed in
-/// its slot, by value.
-template<typename F>
-struct urd::stored_ref_of<ygg::Row<F>>
-{
-    using type = ygg::PackedRow<F>;
-};
-
 /// A row is numbered within its relation's pool: its key is its relation's index, then its own there.
 template<typename F>
 struct urd::key_of<ygg::Row<F>>
 {
     using type = urd::key<F, ygg::Row<F>>;
+};
+
+/// A row is stored compressed, packed in its pool's slot: a lookup of it (urd::record_at, a repository's operator[] and
+/// at()) hands out its packed reader, by value (PackedRow<F>); its values are the packed row itself, its relation its
+/// slot's. Its key is numbered (urd::key_of: its relation's index, then its own there).
+template<typename F>
+struct urd::compressed_form<ygg::Row<F>>
+{
+    using ref = ygg::PackedRow<F>;
+
+    template<auto Member>
+    [[nodiscard]] static auto read(const ygg::PackedRow<F>& row) noexcept
+    {
+        if constexpr (std::same_as<urd::member_type_t<Member>, urd::flat_vector<ygg::Value>>)
+            return row;
+        else if constexpr (std::same_as<urd::member_type_t<Member>, urd::index<F>>)
+            return row.relation();
+        else
+            static_assert(false, "a stored row's fields are its relation and its values");
+    }
 };
 
 namespace ygg

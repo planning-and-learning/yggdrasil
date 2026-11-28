@@ -107,6 +107,12 @@ concept OwnBuilder = urd::Builder<Form> && std::same_as<urd::builder_context_t<F
 template<typename Form, typename C>
 concept NestedBuilder = urd::Builder<Form> && !std::same_as<urd::builder_context_t<Form>, C>;
 
+/// Whether a builder storage holds scratch records of a builder Form's kind (scratch<T>()): what a builder its
+/// repository does not intern itself is interned (found) through. A builder of repository C of a kind no storage of C
+/// holds (a row's relation built in C, which C does not own) is one no repository reached through C holds.
+template<typename Storage, typename Form>
+concept HoldsScratch = urd::Builder<Form> && requires(Storage& storage) { storage.template scratch<urd::kind_of_t<Form>>(); };
+
 /// Whether a child's form is a record repository C inserts (finds): of a kind it holds, or one nested in it holds.
 template<typename Form, typename C>
 concept InsertedRecord = urd::Record<Form> && InsertsRecord<C, urd::kind_of_t<Form>>;
@@ -149,13 +155,15 @@ auto insert_child(C& repository, Storage& storage, Form& form, const Hints&... h
         // scratch record, its children first, each with the hints.
         if constexpr (InsertsBuilt<C, F, Hints...>)
             return repository.insert_built(form, hints...);
-        else
+        else if constexpr (HoldsScratch<Storage, F>)
         {
             auto scratch = storage.template scratch<urd::kind_of_t<F>>();
             return urd::intern(form,
                                *scratch,
                                [&repository, &storage, &hints...](auto& child) { return detail::insert_child(repository, storage, child, hints...); });
         }
+        else
+            return detail::other_repositorys_child();
     }
     else if constexpr (NestedBuilder<F, C> && InsertsBuilder<C, F, Storage>)
         return repository.insert(form, storage);
@@ -178,7 +186,7 @@ auto find_child(C& repository, Storage& storage, Form& form, const Hints&... hin
     using F = std::remove_const_t<Form>;
     if constexpr (OwnBuilder<F, C> && FindsBuilt<C, F, Hints...>)
         return repository.find_built(form, hints...);
-    else if constexpr (OwnBuilder<F, C>)
+    else if constexpr (OwnBuilder<F, C> && HoldsScratch<Storage, F>)
     {
         using T = urd::kind_of_t<F>;
         auto scratch = storage.template scratch<T>();

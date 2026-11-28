@@ -8,6 +8,7 @@
 
 #include "yggdrasil/formalism/columns_data.hpp"
 #include "yggdrasil/formalism/declarations.hpp"
+#include "yggdrasil/formalism/row_data.hpp"
 #include "yggdrasil/formalism/schema_data.hpp"
 #include "yggdrasil/formalism/values.hpp"
 

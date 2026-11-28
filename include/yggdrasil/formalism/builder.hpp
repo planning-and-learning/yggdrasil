@@ -50,7 +50,9 @@ public:
     BasicBuilderStorage& operator=(BasicBuilderStorage&&) = delete;
     ~BasicBuilderStorage();
 
-    /// A pooled builder of T, emptied field by field (urd::clear_fields), its buffers kept: what a writer fills.
+    /// A pooled builder of T, emptied field by field (urd::clear_fields), its buffers kept: what a writer fills. The
+    /// storage checks out builders as urd names it (urd::ChecksOutBuilders), so a child is filled with one of its kind
+    /// by urd::builder_of(child, storage).
     template<typename T>
         requires(boost::mp11::mp_contains<boost::mp11::mp_list<Ts...>, T>::value)
     [[nodiscard]] urd::handle<urd::builder<T, C>> checkout()

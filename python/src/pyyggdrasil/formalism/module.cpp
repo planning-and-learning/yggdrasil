@@ -38,8 +38,6 @@ void bind_formalism_module_definitions(nb::module_& m)
     using RelationRepository = ygg::FreeRelationRepository;
     using SchemaView = urd::index_view<ygg::Schema, RelationRepository>;
     using ColumnsView = urd::index_view<ygg::Columns, RelationRepository>;
-    using RowView = ygg::RowView<ygg::Schema, RelationRepository>;
-    using RelationView = ygg::FreeRelationView;
     using RelationBuilderView = ygg::FreeRelationBuilderView;
     using Relation = ygg::FreeRelationBuilder;
 
@@ -55,22 +53,16 @@ void bind_formalism_module_definitions(nb::module_& m)
         .value("BOOL", ygg::type_id<bool>)
         .value("OBJECT", ygg::type_id<urd::index<ygg::formalism::Object>>);
     urd::python::bind_data<ygg::ColumnLayout>(m);
-    urd::python::bind_index<ygg::Row<ygg::Schema>>(m);
     urd::python::bind_index<urd::key<ygg::Schema, ygg::Row<ygg::Schema>>>(m);
 
     // The records: <Name>Index, <Name>Data, <Name>Builder and <Name>, the view.
     urd::python::bind_record<ygg::Schema, RelationRepository>(m);
     urd::python::bind_record<ygg::Columns, RelationRepository>(m);
-    urd::python::bind_data<ygg::Row<ygg::Schema>>(m);
-    urd::python::bind_builder<ygg::Row<ygg::Schema>, RelationRepository>(m);
-    urd::python::bind_view<RowView>(m);
-    urd::python::bind_index<RelationTag>(m);
-    urd::python::bind_data<RelationTag>(m);
+    urd::python::bind_record<ygg::Row<ygg::Schema>, RelationRepository>(m);
     // A relation builder's rows are drawn from row builders (its insert's): RowSchemaRecords, created once, reused.
     nb::class_<ygg::RowRecords<ygg::Schema, RelationRepository>>(m, "RowSchemaRecords", "The row builders a relation builder's rows are drawn from.")
         .def(nb::init<>());
-    urd::python::bind_builder<RelationTag, RelationRepository>(m);
-    urd::python::bind_view<RelationView>(m);
+    urd::python::bind_record<RelationTag, RelationRepository>(m);
 
     // The views of a builder's children in each form: built (<Name>BuilderView), a record not interned yet
     // (<Name>RecordView).
