@@ -13,7 +13,7 @@ name = "pyyggdrasil"
 version = "0.14.0"
 description = "yggdrasil: data structures and a database engine for Dominik Drexler's planning projects"
 readme = "README.md"
-license = "GPL-3.0-or-later"
+license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [

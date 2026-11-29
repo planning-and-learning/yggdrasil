@@ -1,7 +1,5 @@
-/*
- * Copyright (C) 2026 Dominik Drexler
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // The generic key lookup: repository[urd::key<Ts...>] is the record of the key's last tag, resolved by the one part of
 // the repository that resolves the key (chosen at compile time), which folds over the key's indices through its nested

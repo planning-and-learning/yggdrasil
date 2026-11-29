@@ -1,7 +1,5 @@
-/*
- * Copyright (C) 2026 Dominik Drexler
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
+// Copyright (C) 2026 Dominik Drexler
+// SPDX-License-Identifier: AGPL-3.0-only
 
 // Nested repositories (Nests): three repositories, each over the next (Items over Tags over Names), a record's children
 // resolved through the repository owning their kind at any depth, the nested repositories reached by type and by kind,

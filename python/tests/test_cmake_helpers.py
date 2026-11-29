@@ -1,5 +1,5 @@
 # Copyright (C) 2026 Dominik Drexler
-# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-License-Identifier: AGPL-3.0-only
 """Contract test for the CMake package shipped in the pyyggdrasil wheel: find_package(yggdrasil) gives the target.
 
 The build helpers the downstream repos use are brokkr's (pybrokkr), tested there.
