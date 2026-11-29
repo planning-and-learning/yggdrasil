@@ -57,6 +57,9 @@ urd::handle<urd::builder<T, C>> BasicBuilderStorage<C, boost::mp11::mp_list<Ts..
 {
     auto built = m_impl->builders.template get<T>().make_handle();
     urd::clear_fields(*built);
+    // Its own key none too: interning and finding write it (KeyedRepository::insert, find), and a builder reused is a new one.
+    if constexpr (urd::HoldsIndex<urd::builder<T, C>>)
+        built->index = {};
     return built;
 }
 

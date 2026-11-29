@@ -17,6 +17,7 @@
 #include <optional>
 #include <span>
 #include <stdexcept>
+#include <type_traits>
 #include <urd/elements/builder.hpp>
 #include <urd/elements/children.hpp>
 #include <urd/elements/flat.hpp>
@@ -65,13 +66,25 @@ concept InsertsRecord = requires(Repository& repository, urd::data<T>& data) { r
 template<typename Repository, typename T>
 concept FindsRecord = requires(const Repository& repository, urd::data<T>& data) { repository.find(data); };
 
+/// Whether B is a builder, read (const: a view's) or written into: what a repository's insert and find take, one template
+/// over its constness; its kind and its repository.
+template<typename B>
+concept AnyBuilder = urd::Builder<std::remove_const_t<B>>;
+
+template<typename B>
+using built_kind_t = urd::kind_of_t<std::remove_const_t<B>>;
+
+template<typename B>
+using built_context_t = urd::builder_context_t<std::remove_const_t<B>>;
+
 /// Whether P (a repository, or a part of one) interns a builder B through a builder storage (insert(built, storage));
-/// whether it finds the record B writes (find(built, storage)).
+/// whether it finds the record B writes (find(built, storage)). Each gives the builder the stored record's key and what
+/// a lookup does not write of it (urd::build_non_lookup_from), so the builder is written into.
 template<typename P, typename B, typename Storage>
-concept InsertsBuilder = requires(P& held, const B& built, Storage& storage) { held.insert(built, storage); };
+concept InsertsBuilder = requires(P& held, B& built, Storage& storage) { held.insert(built, storage); };
 
 template<typename P, typename B, typename Storage>
-concept FindsBuilder = requires(P& held, const B& built, Storage& storage) { held.find(built, storage); };
+concept FindsBuilder = requires(P& held, B& built, Storage& storage) { held.find(built, storage); };
 
 /// Whether P (a store, a part, a repository) interns a builder B itself, with the hints `Hints`
 /// (insert_built(built, hints...)); finds the record it writes (find_built(built, hints...)); reads the record of a key
@@ -130,6 +143,32 @@ bool is_missing(const R& result) noexcept
         return false;
 }
 
+/// Whether a child's form is a builder written into: one a source holds writable (a builder interned or looked up, its
+/// built children at any depth), not one read through a view (const). An insert or a lookup gives it back its record.
+template<typename Form>
+concept WritableBuilder = urd::Builder<std::remove_const_t<Form>> && !std::is_const_v<Form>;
+
+/// A builder given back what its insert gave (the view of its record, and whether it was new): its record's key
+/// (urd::build_key_from); where the record was stored already, also what of it a lookup does not write
+/// (urd::build_non_lookup_from: a state's derived atoms, say).
+template<typename V, typename B>
+void give_back_inserted(const std::pair<V, bool>& inserted, B& built)
+{
+    if (inserted.second)
+        urd::build_key_from(inserted.first, built);
+    else
+        urd::build_non_lookup_from(inserted.first, built);
+}
+
+/// A builder given back what its lookup found: the record's key and what of it a lookup does not write; nothing where
+/// none was found.
+template<typename V, typename B>
+void give_back_found(const std::optional<V>& found, B& built)
+{
+    if (found.has_value())
+        urd::build_non_lookup_from(*found, built);
+}
+
 /// A child of another repository, which no repository reached through this one holds: it is interned in its own
 /// repository first (std::invalid_argument).
 [[noreturn]] inline urd::missing_key other_repositorys_child()
@@ -142,7 +181,8 @@ bool is_missing(const R& result) noexcept
 /// repository that holds its kind; a builder of this repository, its children first, then its record, written into a
 /// scratch record of `storage`, prepared and inserted (under the parts of its key it holds); a builder of a kind a
 /// repository nested in this one holds, there, through this one. A record or builder no repository reached through
-/// this one holds throws std::invalid_argument.
+/// this one holds throws std::invalid_argument. A builder written into (WritableBuilder: the one interned and its built
+/// children, at any depth, own and nested alike) is given back its record (give_back_inserted).
 template<typename C, IsBuilderStorage Storage, typename Form, typename... Hints>
 auto insert_child(C& repository, Storage& storage, Form& form, const Hints&... hints)
 {
@@ -152,13 +192,22 @@ auto insert_child(C& repository, Storage& storage, Form& form, const Hints&... h
         // A builder its part interns itself (the part gives its store the hints the store takes); any other through a
         // scratch record, its children first, each with the hints.
         if constexpr (InsertsBuilt<C, F, Hints...>)
-            return repository.insert_built(form, hints...);
-        else if constexpr (HoldsScratch<Storage, F>)
+        {
+            const auto inserted = repository.insert_built(form, hints...);
+            if constexpr (WritableBuilder<Form>)
+                detail::give_back_inserted(inserted, form);
+            return inserted;
+        }
+        else if constexpr (HoldsScratch<Storage, F> && InsertsRecord<C, urd::kind_of_t<F>>)
         {
             auto scratch = storage.template scratch<urd::kind_of_t<F>>();
-            return urd::intern(form,
-                               *scratch,
-                               [&repository, &storage, &hints...](auto& child) { return detail::insert_child(repository, storage, child, hints...); });
+            const auto inserted =
+                urd::insert(form,
+                            *scratch,
+                            [&repository, &storage, &hints...](auto& child) { return detail::insert_child(repository, storage, child, hints...); });
+            if constexpr (WritableBuilder<Form>)
+                detail::give_back_inserted(inserted, form);
+            return inserted;
         }
         else
             return detail::other_repositorys_child();
@@ -175,32 +224,43 @@ auto insert_child(C& repository, Storage& storage, Form& form, const Hints&... h
 
 /// A child looked up in `repository`, nothing inserted, as finding a builder meets it: what the lookup gives (a key, the
 /// optional of a view, or missing_key for a child no record here can name). A builder its part finds itself
-/// (find_built), with the hints the part takes; any other builder of this repository: its children looked up first (a
-/// child not found: its record is not found either), each with the hints, then its record, written into a scratch record
-/// of `storage`, prepared and looked up.
+/// (find_built), with the hints the part takes; any other builder of this repository by its identity: the children of
+/// the fields a lookup writes looked up first (its identifying fields and those its key's known parts are read from: a
+/// child not found: its record is not found either), each with the hints, then its record, those fields written into a
+/// scratch record of `storage` (urd::map_lookup_children: the others emptied, as the store compares records by what
+/// identifies them and selects their container by the key's known parts), prepared and looked up. A builder written into
+/// that is found (WritableBuilder: the one looked up and its built children) is given back its record (give_back_found).
 template<typename C, IsBuilderStorage Storage, typename Form, typename... Hints>
 auto find_child(C& repository, Storage& storage, Form& form, const Hints&... hints)
 {
     using F = std::remove_const_t<Form>;
     if constexpr (OwnBuilder<F, C> && FindsBuilt<C, F, Hints...>)
-        return repository.find_built(form, hints...);
+    {
+        const auto found = repository.find_built(form, hints...);
+        if constexpr (WritableBuilder<Form>)
+            detail::give_back_found(found, form);
+        return found;
+    }
     else if constexpr (OwnBuilder<F, C> && HoldsScratch<Storage, F>)
     {
         using T = urd::kind_of_t<F>;
         auto scratch = storage.template scratch<T>();
         auto found = true;
-        urd::map_children(form,
-                          *scratch,
-                          [&repository, &storage, &found, &hints...](auto& child)
-                          {
-                              auto key = detail::find_child(repository, storage, child, hints...);
-                              if (detail::is_missing(key))
-                                  found = false;
-                              return key;
-                          });
+        urd::map_lookup_children(form,
+                                 *scratch,
+                                 [&repository, &storage, &found, &hints...](auto& child)
+                                 {
+                                     auto key = detail::find_child(repository, storage, child, hints...);
+                                     if (detail::is_missing(key))
+                                         found = false;
+                                     return key;
+                                 });
         if (!found)
             return found_t<C, T> {};
-        return found_t<C, T>(repository.find(*scratch));
+        const auto record = found_t<C, T>(repository.find(*scratch));
+        if constexpr (WritableBuilder<Form>)
+            detail::give_back_found(record, form);
+        return record;
     }
     else if constexpr (NestedBuilder<F, C> && FindsBuilder<C, F, Storage>)
         return repository.find(form, storage);

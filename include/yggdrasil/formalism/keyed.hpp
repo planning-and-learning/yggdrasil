@@ -468,29 +468,35 @@ public:
     /// allocation once they have grown): one of its own, its built children and records first (each prepared, as the
     /// repository's domain makes it canonical, and inserted), interned children kept as they are, then its record,
     /// written into a scratch record, prepared and inserted; one of a part's kinds, there. The view of its record through
-    /// its owner, and whether it was new. A child interned in another repository of this kind, or a child of another
-    /// repository not interned there, throws std::invalid_argument.
-    /// `hints` go to each child whose part interns builders itself (insert_built), where that part's store takes them (a
-    /// state's storages take its parent and its changes, say); the others are interned as they are.
-    template<typename T, typename C, IsBuilderStorage Storage, typename... Hints>
-        requires InternsBuilder<Derived, T, C, Storage>
-    std::pair<urd::index_view<T, Owner<T>, key_t<T>>, bool> insert(const urd::builder<T, C>& built, Storage& storage, const Hints&... hints)
+    /// its owner, and whether it was new. The builder and each of its built children are given their records' keys
+    /// (urd::build_key_from); where a record of a builder's identity was stored already (another worker stored it first,
+    /// say), also what of that record a lookup does not write (urd::build_non_lookup_from: detail::insert_child). A child interned in another repository of
+    /// this kind, or a child of another repository not interned there, throws std::invalid_argument. `hints` go to each child whose part interns builders
+    /// itself (insert_built), where that part's store takes them (a state's storages take its parent and its changes, say); the others are interned as they
+    /// are. One template over the builder's constness: a builder read (a view's, const) is interned as it is, nothing given back.
+    template<AnyBuilder B, IsBuilderStorage Storage, typename... Hints>
+        requires InternsBuilder<Derived, built_kind_t<B>, built_context_t<B>, Storage>
+    std::pair<urd::index_view<built_kind_t<B>, Owner<built_kind_t<B>>, key_t<built_kind_t<B>>>, bool> insert(B& built, Storage& storage, const Hints&... hints)
     {
-        if constexpr (std::same_as<C, Derived>)
+        if constexpr (std::same_as<built_context_t<B>, Derived>)
             return detail::insert_child(static_cast<Derived&>(*this), storage, built, hints...);
         else
-            return part_of<key_t<T>, true>(self()).insert(built, storage, hints...);
+            return part_of<key_t<built_kind_t<B>>, true>(self()).insert(built, storage, hints...);
     }
 
-    /// Finds the record a builder writes, inserting nothing: its children looked up the same way (a child not found
-    /// names no record here, so then nothing is found; a record of its own is prepared in place), then its record;
-    /// `hints` as insert gives them (find_built).
-    template<typename T, typename C, IsBuilderStorage Storage, typename... Hints>
-        requires LooksUpBuilder<Derived, T, C, Storage>
-    std::optional<urd::index_view<T, Owner<T>, key_t<T>>> find(const urd::builder<T, C>& built, Storage& storage, const Hints&... hints)
+    /// Finds the record of a builder's identity, inserting nothing: the children of the fields a lookup writes (its
+    /// identifying fields and those its key's known parts are read from, urd::map_lookup_children) looked up the same
+    /// way (a child not found names no record here, so then nothing is found; a record of its own is prepared in place),
+    /// then its record; `hints` as insert gives them (find_built). Where it is found, the builder (and each built child
+    /// found) is given its key and what a lookup does not write of it (urd::build_non_lookup_from: a state's derived
+    /// atoms, say; detail::find_child).
+    template<AnyBuilder B, IsBuilderStorage Storage, typename... Hints>
+        requires LooksUpBuilder<Derived, built_kind_t<B>, built_context_t<B>, Storage>
+    std::optional<urd::index_view<built_kind_t<B>, Owner<built_kind_t<B>>, key_t<built_kind_t<B>>>> find(B& built, Storage& storage, const Hints&... hints)
     {
-        if constexpr (std::same_as<C, Derived>)
-            return detail::find_child(static_cast<Derived&>(*this), storage, built, hints...);
+        using T = built_kind_t<B>;
+        if constexpr (std::same_as<built_context_t<B>, Derived>)
+            return std::optional<urd::index_view<T, Owner<T>, key_t<T>>>(detail::find_child(static_cast<Derived&>(*this), storage, built, hints...));
         else
             return part_of<key_t<T>, true>(self()).find(built, storage, hints...);
     }

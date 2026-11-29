@@ -89,7 +89,7 @@ void bind_formalism_module_definitions(nb::module_& m)
              "Interns a Schema: the pool of free relations of its column types.")
         .def(
             "insert",
-            [](RelationRepository& repository, const urd::builder<ygg::Row<ygg::Schema>, RelationRepository>& row, ygg::FreeRelationStorage& storage)
+            [](RelationRepository& repository, urd::builder<ygg::Row<ygg::Schema>, RelationRepository>& row, ygg::FreeRelationStorage& storage)
             { return repository.insert(row, storage); },
             nb::arg("row"),
             nb::arg("storage"),
@@ -109,7 +109,7 @@ void bind_formalism_module_definitions(nb::module_& m)
             "Interns a relation record, canonicalized first (its rows in tuple order, unique).")
         .def(
             "insert",
-            [](RelationRepository& repository, const Relation& relation, ygg::FreeRelationStorage& storage) { return repository.insert(relation, storage); },
+            [](RelationRepository& repository, Relation& relation, ygg::FreeRelationStorage& storage) { return repository.insert(relation, storage); },
             nb::arg("relation"),
             nb::arg("storage"),
             "Interns a relation builder through a builder storage (FreeRelationStorage, reused across calls): its record, its "

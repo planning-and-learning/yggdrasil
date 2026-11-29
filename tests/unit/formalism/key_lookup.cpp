@@ -244,10 +244,13 @@ TEST(KeyLookup, ARowIsInternedFromItsBuilderAndReadByItsKey)
     EXPECT_FALSE(repository.find(built, storage).has_value());
     const auto [stored, created] = repository.insert(built, storage);
     EXPECT_TRUE(created);
-    EXPECT_EQ(repository.insert(built, storage), std::pair(stored, false));  // deduplicated in its slot
-    const auto found = repository.find(built, storage);
+    EXPECT_EQ(built.index, urd::get<ygg::Row<ygg::Schema>>(stored.index()));  // its builder given its key's last part
+    EXPECT_EQ(repository.insert(built, storage), std::pair(stored, false));   // deduplicated in its slot
+    built.index = {};
+    const auto found = repository.find(built, storage);  // its relation, its key member, selects the slot
     ASSERT_TRUE(found.has_value());
     EXPECT_EQ(found.value(), stored);
+    EXPECT_EQ(built.index, urd::get<ygg::Row<ygg::Schema>>(stored.index()));
 
     // The stored form, by its key: its values packed in its slot.
     const auto row = repository[stored.index()];

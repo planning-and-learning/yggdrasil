@@ -80,6 +80,9 @@ struct data<ygg::Row<F>>
     /// Its content alone: the relation selects the slot, the values are what the slot deduplicates.
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::values> {}; }
 
+    /// Its relation, which its key reads (its first part) and which selects its slot: a lookup by identity writes it.
+    static constexpr auto key_members() noexcept { return urd::Members<&data::relation> {}; }
+
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
     /// Its whole key (urd::key_t<Row<F>>): the relation it lies in, then its number there.

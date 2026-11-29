@@ -44,7 +44,7 @@ public:
     BasicBuilderStorage& operator=(BasicBuilderStorage&&) = delete;
     ~BasicBuilderStorage();
 
-    /// A pooled builder of T, emptied field by field (urd::clear_fields), its buffers kept: what a writer fills. The
+    /// A pooled builder of T, emptied field by field (urd::clear_fields), its own key none, its buffers kept: what a writer fills. The
     /// storage checks out builders as urd names it (urd::ChecksOutBuilders), so a child is filled with one of its kind
     /// by urd::builder_of(child, storage).
     template<typename T>
