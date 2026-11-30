@@ -753,6 +753,16 @@ TEST(YggdrasilTests, CommonBuilderStorageReusesReleasedBuildersByType)
 
     auto scratch = storage.scratch<RepositoryTypesElement>();  // a record, from a pool of its own
     EXPECT_EQ(scratch->value, 0);
+
+    // A buffer of any type, from a pool of its own: empty when drawn again, its capacity kept.
+    auto list = ygg::formalism::buffer<std::vector<int>>(storage);
+    list->assign(32, 1);
+    const auto* first_list_address = list.get();
+    list = {};
+    auto reused_list = storage.buffer<std::vector<int>>();
+    EXPECT_EQ(reused_list.get(), first_list_address);
+    EXPECT_TRUE(reused_list->empty());
+    EXPECT_GE(reused_list->capacity(), 32U);
 }
 
 template<typename T, typename Storage>
