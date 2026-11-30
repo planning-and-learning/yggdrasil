@@ -29,7 +29,7 @@ template<typename C>
 struct BuilderSlotOf
 {
     template<typename T>
-    using fn = urd::Store<urd::slots<urd::builder<T, C>>>;
+    using fn = urd::Store<urd::slots<PooledBuilder<T, C>>>;
 };
 }  // namespace detail
 
@@ -53,12 +53,12 @@ BasicBuilderStorage<C, boost::mp11::mp_list<Ts...>>::~BasicBuilderStorage()  // 
 
 template<typename C, typename... Ts>
 template<typename T>
-urd::handle<urd::builder<T, C>> BasicBuilderStorage<C, boost::mp11::mp_list<Ts...>>::do_checkout()
+urd::handle<PooledBuilder<T, C>> BasicBuilderStorage<C, boost::mp11::mp_list<Ts...>>::do_checkout()
 {
     auto built = m_impl->builders.template get<T>().make_handle();
     urd::clear_fields(*built);
     // Its own key none too: interning and finding write it (KeyedRepository::insert, find), and a builder reused is a new one.
-    if constexpr (urd::HoldsIndex<urd::builder<T, C>>)
+    if constexpr (urd::HoldsIndex<PooledBuilder<T, C>>)
         built->index = {};
     return built;
 }

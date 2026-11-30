@@ -32,7 +32,7 @@ using BuilderType = boost::mp11::mp_at_c<typename Builder::Types, I>;
 #define YGG_FORMALISM_BUILDER_AT(z, I, ARGS)                                                                                                        \
     BOOST_PP_TUPLE_ELEM(2, 0, ARGS)                                                                                                                 \
     template urd::handle<                                                                                                                           \
-        urd::builder<::ygg::formalism::detail::BuilderType<BOOST_PP_TUPLE_ELEM(2, 1, ARGS), I>, typename BOOST_PP_TUPLE_ELEM(2, 1, ARGS)::Context>> \
+        ::ygg::formalism::PooledBuilder<::ygg::formalism::detail::BuilderType<BOOST_PP_TUPLE_ELEM(2, 1, ARGS), I>, typename BOOST_PP_TUPLE_ELEM(2, 1, ARGS)::Context>> \
         BOOST_PP_TUPLE_ELEM(2, 1, ARGS)::Base::do_checkout<::ygg::formalism::detail::BuilderType<BOOST_PP_TUPLE_ELEM(2, 1, ARGS), I>>();            \
     BOOST_PP_TUPLE_ELEM(2, 0, ARGS)                                                                                                                 \
     template urd::handle<urd::data<::ygg::formalism::detail::BuilderType<BOOST_PP_TUPLE_ELEM(2, 1, ARGS), I>>> BOOST_PP_TUPLE_ELEM(                 \

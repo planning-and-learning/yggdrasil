@@ -10,6 +10,8 @@
 #include <concepts>
 #include <memory>
 #include <urd/elements/builder.hpp>
+#include <urd/elements/children.hpp>
+#include <urd/elements/concepts.hpp>
 #include <urd/elements/data.hpp>
 #include <variant>
 
@@ -23,6 +25,10 @@ namespace ygg::formalism
 /// members, whose constraints name the types, to their declarations (as SymbolContext).
 template<typename C, typename Types>
 class BasicBuilderStorage;
+
+/// A builder of T as a storage of repository C pools it: read through the context its records are (urd::record_context).
+template<typename T, typename C>
+using PooledBuilder = urd::builder<T, urd::record_context_t<T, C>>;
 
 template<typename C, typename... Ts>
 class BasicBuilderStorage<C, boost::mp11::mp_list<Ts...>>
@@ -49,7 +55,7 @@ public:
     /// by urd::builder_of(child, storage).
     template<typename T>
         requires(boost::mp11::mp_contains<boost::mp11::mp_list<Ts...>, T>::value)
-    [[nodiscard]] urd::handle<urd::builder<T, C>> checkout()
+    [[nodiscard]] urd::handle<PooledBuilder<T, C>> checkout()
     { return do_checkout<T>(); }
 
     /// A pooled record of T, emptied field by field (urd::clear_fields), its buffers kept: what a builder is interned
@@ -65,7 +71,7 @@ private:
     // instantiation's requires-clause in its symbol and g++ does not, so only unconstrained symbols link between code
     // built by either.
     template<typename T>
-    [[nodiscard]] urd::handle<urd::builder<T, C>> do_checkout();
+    [[nodiscard]] urd::handle<PooledBuilder<T, C>> do_checkout();
 
     template<typename T>
     [[nodiscard]] urd::handle<urd::data<T>> do_scratch();
@@ -119,7 +125,7 @@ concept Pools = boost::mp11::mp_contains<typename Storage::Types, T>::value;
 
 template<typename T, typename Storage>
     requires Pools<Storage, T>
-[[nodiscard]] urd::handle<urd::builder<T, typename Storage::Context>> checkout(Storage& storage)
+[[nodiscard]] urd::handle<PooledBuilder<T, typename Storage::Context>> checkout(Storage& storage)
 { return storage.template checkout<T>(); }
 
 

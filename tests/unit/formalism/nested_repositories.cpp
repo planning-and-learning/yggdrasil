@@ -19,6 +19,8 @@
 #include <urd/elements/flat.hpp>
 #include <urd/elements/view.hpp>
 #include <utility>
+#include <yggdrasil/formalism/builder.hpp>
+#include <yggdrasil/formalism/builder_impl.hpp>
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 
 namespace
@@ -353,5 +355,78 @@ TEST(Nests, CopiesNoRecordOfANestedKind)
     auto elsewhere = Tags(fixture.names);
     const auto other_view = elsewhere.insert(tag).first;
     EXPECT_THROW((void) urd::copy(other_view, fixture.items, unused_storage), std::invalid_argument);
+}
+// A child of a kind a nested repository holds is built in the repository owning it, as its view is read there: an
+// item's tag in Tags, a tag's name in Names (urd::child_context); a builder storage of Items pools each so.
+static_assert(std::same_as<urd::built_t<urd::index<Tag>, Items>, urd::child<Tag, Tags, urd::key<Tag>>>);
+static_assert(std::same_as<urd::built_t<urd::index<Name>, Tags>, urd::child<Name, Names, urd::key<Name>>>);
+static_assert(std::same_as<urd::built_t<urd::index<Item>, Items>, urd::child<Item, Items, urd::key<Item>>>);
+
+}  // namespace
+
+/// A name, a tag and an item being built: each field the built form of its record's (its key a child, built where its
+/// record is read: urd::child_context).
+template<typename C>
+struct urd::builder<Name, C>
+{
+    urd::key<Name> index;
+    int value;
+
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
+};
+
+template<typename C>
+struct urd::builder<Tag, C>
+{
+    urd::key<Tag> index;
+    urd::built_t<urd::index<Name>, C> name;
+
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
+};
+
+template<typename C>
+struct urd::builder<Item, C>
+{
+    urd::key<Item> index;
+    urd::built_t<urd::index<Tag>, C> tag;
+
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"tag", &builder::tag>> {}; }
+};
+
+namespace
+{
+struct ItemBuilders : ygg::formalism::Builders<Item, Tag>
+{
+};
+
+using NestedBuilders = ygg::formalism::BasicBuilderStorage<Items, ItemBuilders>;
+static_assert(std::same_as<decltype(ygg::formalism::checkout<Tag>(std::declval<NestedBuilders&>())), urd::handle<urd::builder<Tag, Tags>>>);
+static_assert(std::same_as<decltype(ygg::formalism::checkout<Item>(std::declval<NestedBuilders&>())), urd::handle<urd::builder<Item, Items>>>);
+
+TEST(Nests, BuildsAChildOfANestedKindInTheRepositoryOwningIt)
+{
+    auto fixture = Fixture {};
+    auto name = urd::data<Name>(5);
+    const auto name_index = fixture.names->insert(name).first.index();
+    auto storage = NestedBuilders();
+    auto item = ygg::formalism::checkout<Item>(storage);
+    auto& tag = urd::builder_of(item->tag, storage);
+    static_assert(std::same_as<std::remove_cvref_t<decltype(tag)>, urd::builder<Tag, Tags>>);
+    tag.name.template emplace<urd::key<Name>>(name_index);
+
+    // Viewed through Items: the built tag reads through Tags, its name through Names.
+    const auto view = fixture.items.view(*item);
+    EXPECT_EQ(view.tag().name().value(), 5);
+
+    // Interned through Items: the tag into Tags, the item into Items; found again.
+    const auto [interned, created] = fixture.items.insert(*item, storage);
+    EXPECT_TRUE(created);
+    EXPECT_EQ(&interned.tag().context(), fixture.tags.get());
+    EXPECT_EQ(interned.tag().name().value(), 5);
+    auto again = ygg::formalism::checkout<Item>(storage);
+    urd::builder_of(again->tag, storage).name.template emplace<urd::key<Name>>(name_index);
+    const auto found = fixture.items.find(*again, storage);
+    ASSERT_TRUE(found.has_value());
+    EXPECT_EQ(found.value().index(), interned.index());
 }
 }  // namespace
