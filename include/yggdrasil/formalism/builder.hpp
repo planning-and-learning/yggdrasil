@@ -9,7 +9,6 @@
 #include <boost/mp11.hpp>
 #include <concepts>
 #include <memory>
-#include <urd/buffers.hpp>
 #include <urd/elements/builder.hpp>
 #include <urd/elements/data.hpp>
 #include <variant>
@@ -35,7 +34,7 @@ public:
     /// The storage whose members a library instantiates (builder_instantiations.hpp): this one.
     using Base = BasicBuilderStorage;
 
-    /// The pools: defined in builder_impl.hpp.
+    /// The pools (of builders and records): defined in builder_impl.hpp.
     struct Impl;
 
     BasicBuilderStorage();
@@ -60,11 +59,6 @@ public:
     [[nodiscard]] urd::handle<urd::data<T>> scratch()
     { return do_scratch<T>(); }
 
-    /// A pooled buffer of any type T (a list, a copy of a value a writer works on), empty, its capacity kept
-    /// (urd::BufferPools): what a writer reuses next to its builders instead of keeping a buffer of its own.
-    template<std::default_initializable T>
-    [[nodiscard]] urd::handle<T> buffer()
-    { return m_buffers.template draw<T>(); }
 
 private:
     // What a library instantiates: the constrained members above, unconstrained, which they forward to. Clang names an
@@ -77,7 +71,6 @@ private:
     [[nodiscard]] urd::handle<urd::data<T>> do_scratch();
 
     std::unique_ptr<Impl> m_impl;
-    urd::BufferPools m_buffers;
 };
 
 /// The builder types of a storage, as a list: a library derives a class of its own from one (NamesList), so that the
@@ -129,10 +122,6 @@ template<typename T, typename Storage>
 [[nodiscard]] urd::handle<urd::builder<T, typename Storage::Context>> checkout(Storage& storage)
 { return storage.template checkout<T>(); }
 
-/// A pooled buffer of T from a builder storage (BasicBuilderStorage::buffer).
-template<std::default_initializable T, IsBuilderStorage Storage>
-[[nodiscard]] urd::handle<T> buffer(Storage& storage)
-{ return storage.template buffer<T>(); }
 
 }  // namespace ygg::formalism
 
