@@ -51,7 +51,6 @@ add_yggdrasil_gtest(formatting_formatter "formatting/formatter.cpp")
 add_yggdrasil_gtest(io_iostream "io/iostream.cpp")
 add_yggdrasil_gtest(io_project_path "io/project_path.cpp")
 
-add_yggdrasil_gtest(semantics_canonicalization "semantics/canonicalization.cpp")
 
 add_yggdrasil_gtest(serialization_json "serialization/json.cpp")
 add_yggdrasil_gtest(serialization_json_loader "serialization/json_loader.cpp")

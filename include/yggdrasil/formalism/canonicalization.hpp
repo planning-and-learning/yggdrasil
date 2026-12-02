@@ -10,11 +10,11 @@
 #include "yggdrasil/formalism/row_data.hpp"
 #include "yggdrasil/formalism/schema_data.hpp"
 #include "yggdrasil/formalism/values.hpp"
-#include "yggdrasil/semantics/canonicalization.hpp"
 
 #include <algorithm>
 #include <ranges>
 #include <span>
+#include <urd/elements/canonical.hpp>
 #include <urd/elements/data.hpp>
 #include <urd/elements/view.hpp>
 #include <utility>
@@ -24,9 +24,9 @@ namespace ygg
 {
 
 /**
- * Canonicalization of ygg's records (found by ADL): canonicalize, and is_canonical, whether a record is. A record
- * that is canonical as built has none of its own: the default is a no-op (declarations.hpp). A row is its family's
- * (its tag's library's).
+ * Canonicalization of ygg's records (found by ADL): canonicalize, and is_canonical, whether a record is, where their
+ * canonical form is more than urd's default (urd/elements/canonical.hpp: each field as it promises). A row is its
+ * family's (its tag's library's).
  */
 
 /// f of a row's values: bare values as they are; a row read as the view it is (an interned row, a row builder's or

@@ -15,7 +15,6 @@
 #include "yggdrasil/formalism/row_view.hpp"
 #include "yggdrasil/formalism/scratch_relation.hpp"
 #include "yggdrasil/formalism/symbol_repository.hpp"
-#include "yggdrasil/semantics/canonicalization.hpp"
 
 #include "gtest/gtest.h"
 #include <algorithm>

@@ -5,7 +5,6 @@
 #define YGG_FORMALISM_DECLARATIONS_HPP_
 
 #include "yggdrasil/formalism/values.hpp"
-#include "yggdrasil/semantics/canonicalization.hpp"
 
 #include <atomic>
 #include <boost/mp11.hpp>
@@ -17,6 +16,7 @@
 #include <tuple>
 #include <type_traits>
 #include <urd/elements/builder.hpp>
+#include <urd/elements/canonical.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/data.hpp>
 #include <urd/elements/flat.hpp>
@@ -299,49 +299,9 @@ concept HoldsRecords = HoldsKey<Repository, key_t<T>>;
 template<typename K>
 using kind_of_key = typename K::element_type;
 
-namespace detail
-{
-/// A field of a record made canonical as the record promises it (urd::field<..., urd::sorted>, and urd::unique where it
-/// holds no element twice): sorted, and deduplicated; a field the record promises nothing of as it is.
-template<typename Field, typename T>
-void canonicalize_field(urd::data<T>& record)
-{
-    if constexpr (Field::template promises<urd::sorted>)
-        ygg::canonicalize<Field::template promises<urd::unique>>(record.*Field::member);
-}
-
-template<typename Field, typename T>
-bool is_canonical_field(const urd::data<T>& record)
-{
-    if constexpr (Field::template promises<urd::sorted>)
-        return ygg::is_canonical<Field::template promises<urd::unique>>(record.*Field::member);
-    else
-        return true;
-}
-}  // namespace detail
-
-/// A record's canonical form: each field as the record promises it (detail::canonicalize_field: a list it holds as a set
-/// sorted and deduplicated), the others as built; a domain whose canonical form is more says so by an overload of its
-/// own for its kind (found by ADL through T's namespace; more specialized, so it takes precedence).
-template<typename T>
-void canonicalize(urd::data<T>& record)
-{
-    if constexpr (urd::HasFields<urd::data<T>>)
-        [&]<typename... Fs>(urd::Fields<Fs...> /*fields*/) { (detail::canonicalize_field<Fs>(record), ...); }(urd::data<T>::fields());
-}
-
-/// Whether a record is in its canonical form (as canonicalize makes it).
-template<typename T>
-bool is_canonical(const urd::data<T>& record)
-{
-    if constexpr (urd::HasFields<urd::data<T>>)
-        return [&]<typename... Fs>(urd::Fields<Fs...> /*fields*/) { return (detail::is_canonical_field<Fs>(record) && ...); }(urd::data<T>::fields());
-    else
-        return true;
-}
-
-/// What a repository's one insert and find run on a record first (prepare_for_insert, found by ADL): its canonical form.
-/// A domain whose preparation does more says so by an overload of its own (more specialized, so it takes precedence).
+/// What a repository's one insert and find run on a record first (prepare_for_insert, found by ADL): its canonical form
+/// (urd::canonicalize, or its kind's own, found by ADL through its namespace). A domain whose preparation does more says
+/// so by an overload of its own (more specialized, so it takes precedence).
 template<typename Repository, typename T>
 void prepare_for_insert(const Repository& /*repository*/, urd::data<T>& record)
 { canonicalize(record); }
