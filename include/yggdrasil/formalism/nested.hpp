@@ -12,7 +12,6 @@
 #include <concepts>
 #include <cstddef>
 #include <memory>
-#include <stdexcept>
 #include <tuple>
 #include <type_traits>
 #include <urd/elements/view.hpp>
@@ -111,17 +110,6 @@ public:
         requires boost::mp11::mp_contains<List, R>::value || boost::mp11::mp_contains<List, const R>::value
     [[nodiscard]] const std::shared_ptr<held_t<R>>& get_ptr() const noexcept
     { return static_cast<const detail::NestedMember<held_t<R>>&>(*this).repository; }
-
-    /// Checks that Derived may hold copies of `source`'s records (urd::ChecksCompatibility): each nested repository sees
-    /// the one `source` nests in its place (the same one, or a layer it lies over), else std::invalid_argument. A record
-    /// of `source` names the records further down by plain values too (a row's objects, a denotation's bits), which name
-    /// the same records here only then. urd::copy checks it before it copies.
-    void check_compatible(const Derived& source) const
-    {
-        const auto& nests = static_cast<const Nests&>(source);
-        if (!(member<Rs>().sees(nests.template member<Rs>()) && ...))
-            throw std::invalid_argument("ygg::formalism::Nests: a source over repositories its target does not see");
-    }
 };
 
 }  // namespace ygg::formalism

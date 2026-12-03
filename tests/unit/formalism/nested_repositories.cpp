@@ -324,21 +324,14 @@ TEST(Nests, ReachesItsNestedRepositoriesByTypeAndByKind)
     EXPECT_EQ(fixture.items.get_ptr<Tags>(), fixture.tags);
 }
 
-// Seeing is a query of layers alone. A repository may hold copies of another's records only where each repository it
-// nests sees the other's (its records name theirs by plain values too): check_compatible throws otherwise.
-static_assert(urd::ChecksCompatibility<Tags> && !urd::ChecksCompatibility<Names>);
-
-TEST(Nests, ChecksASourceOverRepositoriesItDoesNotSee)
+// Seeing is a query of layers alone: a repository sees itself, not another over the same nested ones.
+TEST(Nests, SeesItsOwnLayersOnly)
 {
     const auto names = std::make_shared<Names>();
     const auto first = Tags(names);
     const auto second = Tags(names);
     EXPECT_TRUE(first.sees(first));
     EXPECT_FALSE(first.sees(second));
-    EXPECT_NO_THROW(first.check_compatible(second));
-    const auto elsewhere = Tags(std::make_shared<Names>());
-    EXPECT_FALSE(first.sees(elsewhere));
-    EXPECT_THROW(first.check_compatible(elsewhere), std::invalid_argument);
 }
 
 // A record of a kind a repository reaches through one it nests is not copied (urd::copy): its key where that one sees
