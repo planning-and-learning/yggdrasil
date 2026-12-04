@@ -25,7 +25,7 @@ using BufferPool = urd::Store<urd::slots<T>>;
 /// Pools of buffers of the types Bs, one urd Store of slots per type (Family): what a worker reuses where it would
 /// otherwise keep a buffer member per use (a list, a copy of a network, a value it works on). Its types are the ones its
 /// user declares where they are visible (a source's own types too), each found at compile time. A buffer drawn is empty
-/// (its clear(), its fields emptied, or else its default: urd::detail::empty_member), keeps the capacity it grew to,
+/// (its clear(), its fields emptied, or else its default: urd::empty_member), keeps the capacity it grew to,
 /// and goes back to its pool with its handle: once each type has had as many buffers drawn at once as the worker needs,
 /// drawing allocates nothing. One Buffers serves one thread and must outlive the buffers drawn from it.
 template<typename... Bs>
@@ -38,7 +38,7 @@ public:
     [[nodiscard]] urd::handle<T> draw()
     {
         auto drawn = m_pools.template get<T>().make_handle();
-        urd::detail::empty_member(*drawn);
+        urd::empty_member(*drawn);
         return drawn;
     }
 

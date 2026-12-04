@@ -21,7 +21,7 @@
 #include <tuple>
 #include <type_traits>
 #include <urd/config.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/dense_set.hpp>
@@ -31,14 +31,21 @@
 
 namespace ygg::tests
 {
-struct ConcurrentElement;
-struct ConcurrentSerializedElement;
+struct ConcurrentElement
+{
+    using storage = urd::interned;
+};
+struct ConcurrentSerializedElement
+{
+    using storage = urd::interned;
+};
 
 namespace
 {
 template<typename Width>
 struct ConcurrentRelation
 {
+    using storage = urd::interned;
 };
 
 /// Four object columns: the column types of every ConcurrentRelation's pool, make_binding's rows.

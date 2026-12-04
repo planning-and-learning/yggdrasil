@@ -23,9 +23,9 @@
 #include <ranges>
 #include <span>
 #include <stdexcept>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 #include <urd/repr/slots/slots.hpp>
 #include <urd/repr/values/sorted_block_set.hpp>
@@ -57,7 +57,7 @@ struct RowOrder
     { return TupleOrder {}(read(lhs), read(rhs)); }
 
 private:
-    using Child = urd::child<Row<F>, C, urd::key<F, Row<F>>>;
+    using Child = urd::basic_child<Row<F>, C>;
 
     /// A row child as the view it resolves to through the context; anything else (values, a prefix, a view) as it is.
     template<typename X>
@@ -69,20 +69,17 @@ private:
             return (row);
     }
 };
+
+/// A relation's rows as its builder holds them: row children read through the relation's repository C (an interned
+/// row's key, a row builder, or a row record not interned yet), in tuple order and unique, as its record keeps their
+/// keys, ordered through the repository the builder is initialized into (RowOrder). They are made by the builder's
+/// members, which have that repository: no assignment from a record's keys alone, which have no order.
+template<typename F, typename C>
+using RowSet = urd::Store<urd::multiset<urd::basic_child<Row<F>, C>>, urd::sorted, urd::unique, urd::order_by<RowOrder<F, C>>>;
 }  // namespace ygg
 
 namespace urd
 {
-/// A relation's rows as its builder holds them: row children (an interned row's key, a row builder, or a row record not
-/// interned yet), in tuple order and unique, as its record keeps their keys, ordered through the context the builder is
-/// initialized into (RowOrder). They are made by the builder's members, which have that context; no `from`: row keys
-/// alone have no order.
-template<typename F, typename C>
-struct built_form<urd::flat_vector<urd::key<F, ygg::Row<F>>>, C>
-{
-    using type = urd::Store<urd::multiset<urd::child<ygg::Row<F>, C, urd::key<F, ygg::Row<F>>>>, urd::sorted, urd::unique, urd::order_by<ygg::RowOrder<F, C>>>;
-};
-
 /// The builder of a relation of family F: its record's members, each index a child (a key, a builder or a record).
 /// Its rows are row children (an interned row's key, a row builder, or a row record not interned yet), in tuple order
 /// and unique, as its record's, ordered through the repository it is initialized into: its members below keep them so,
@@ -93,30 +90,30 @@ template<typename F, typename C>
 struct builder<ygg::Relation<F>, C>
 {
     urd::key<ygg::Relation<F>> index;
-    urd::built_t<urd::index<F>, C> pool;
-    urd::built_t<urd::index<ygg::Columns>, C> layout;
-    urd::built_t<urd::flat_vector<urd::key<F, ygg::Row<F>>>, C> rows;
+    urd::child<F, C> pool;
+    urd::child<ygg::Columns, C> layout;
+    ygg::RowSet<F, C> rows;
 
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"pool", &builder::pool>, urd::field<"layout", &builder::layout>, urd::field<"rows", &builder::rows>> {}; }
 
     /// Empties it and gives it the pool `pool` and these columns (validated), interned into `repository`, through which
     /// its rows are then ordered.
-    void initialize(C& repository, urd::index<F> pool_, std::span<const urd::data<ygg::ColumnLayout>> layouts)
+    void initialize(C& repository, urd::index<F> pool_, std::span<const ygg::ColumnLayout> layouts)
     {
         assign_columns(repository, layouts);
         pool = pool_;
         // Its rows ordered through `repository`: a Store of that order where it had another (its buffers kept where not).
         if (rows.key_comp().context != &repository)
-            rows = urd::built_t<urd::flat_vector<urd::key<F, ygg::Row<F>>>, C>(ygg::RowOrder<F, C> { &repository });
+            rows = ygg::RowSet<F, C>(ygg::RowOrder<F, C> { &repository });
         else
             rows.clear();
     }
 
     /// Relabels its columns (validated), the same types: its pool and its rows stay.
-    void rename(C& repository, std::span<const urd::data<ygg::ColumnLayout>> layouts)
+    void rename(C& repository, std::span<const ygg::ColumnLayout> layouts)
     {
-        if (!std::ranges::equal(repository.view(*this).columns(), layouts, {}, &urd::data<ygg::ColumnLayout>::type, &urd::data<ygg::ColumnLayout>::type))
+        if (!std::ranges::equal(repository.view(*this).columns(), layouts, {}, &ygg::ColumnLayout::type, &ygg::ColumnLayout::type))
             throw std::invalid_argument("Columns: relabeling must keep the arity and column types.");
         assign_columns(repository, layouts);
     }
@@ -132,7 +129,7 @@ struct builder<ygg::Relation<F>, C>
     {
         // Its rows' records name its pool by its key: a pool built or not interned yet is interned first, with the
         // relation (repository.insert(builder, storage)), not row by row (std::bad_variant_access).
-        const auto key = std::get<urd::interned_child<F, C>>(pool);
+        const auto key = std::get<urd::key_t<F>>(pool);
         const auto view = repository.view(*this);
         if (static_cast<std::size_t>(std::ranges::distance(values)) != view.arity())
             throw std::invalid_argument("Relation: a row has one value per column.");
@@ -184,9 +181,9 @@ struct builder<ygg::Relation<F>, C>
 
 private:
     /// Gives it these columns, interned into `repository` (which checks them: prepare_for_insert).
-    void assign_columns(C& repository, std::span<const urd::data<ygg::ColumnLayout>> layouts)
+    void assign_columns(C& repository, std::span<const ygg::ColumnLayout> layouts)
     {
-        auto record = urd::data<ygg::Columns>(urd::flat_vector<urd::data<ygg::ColumnLayout>>(layouts.begin(), layouts.end()));
+        auto record = urd::data<ygg::Columns>(urd::flat_vector<ygg::ColumnLayout>(layouts.begin(), layouts.end()));
         layout = repository.insert(record).first.index();
     }
 };

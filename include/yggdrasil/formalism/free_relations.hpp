@@ -7,7 +7,7 @@
 #include "yggdrasil/formalism/builder.hpp"
 #include "yggdrasil/formalism/declarations.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/tags.hpp>
 
 namespace ygg

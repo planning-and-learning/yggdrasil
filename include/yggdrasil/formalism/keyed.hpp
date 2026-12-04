@@ -368,20 +368,20 @@ public:
     /// through the one part that resolves their key: size<Predicate<F>>(), size<Row<F>>(relation).
     template<typename T, typename... Ps>
         requires OnePartHolds<key_parts<Derived, false>, key_t<T>, false>
-    [[nodiscard]] std::size_t size(urd::key<Ps...> prefix = {}) const
+    [[nodiscard]] std::size_t size(urd::key<Ps...> prefix = urd::key<Ps...>()) const
     { return part_of<key_t<T>, false>(self()).template size<T>(prefix); }
 
     /// The number of records of T under `prefix` this layer holds itself (its parents' not counted).
     template<typename T, typename... Ps>
         requires OnePartHolds<key_parts<Derived, false>, key_t<T>, false>
-    [[nodiscard]] std::size_t own_size(urd::key<Ps...> prefix = {}) const
+    [[nodiscard]] std::size_t own_size(urd::key<Ps...> prefix = urd::key<Ps...>()) const
     { return part_of<key_t<T>, false>(self()).template own_size<T>(prefix); }
 
     /// The memory of this layer's records of T under `prefix`, in bytes: memory_usage<Row<F>>() of every pool of F,
     /// memory_usage<Row<F>>(relation) of one.
     template<typename T, typename... Ps>
         requires OnePartHolds<key_parts<Derived, false>, key_t<T>, false>
-    [[nodiscard]] std::size_t memory_usage(urd::key<Ps...> prefix = {}) const
+    [[nodiscard]] std::size_t memory_usage(urd::key<Ps...> prefix = urd::key<Ps...>()) const
     { return part_of<key_t<T>, false>(self()).template memory_usage<T>(prefix); }
 
     /// Whether a key of `source` names the same record here (urd::Sees): `source` is this layer or one it lies over.
@@ -470,7 +470,7 @@ public:
     /// written into a scratch record, prepared and inserted; one of a part's kinds, there. The view of its record through
     /// its owner, and whether it was new. The builder and each of its built children are given their records' keys
     /// (urd::build_key_from); where a record of a builder's identity was stored already (another worker stored it first,
-    /// say), also what of that record a lookup does not write (urd::build_non_lookup_from: detail::insert_child). A child interned in another repository of
+    /// say), also what of that record a lookup does not write (urd::build_found_from: detail::insert_child). A child interned in another repository of
     /// this kind, or a child of another repository not interned there, throws std::invalid_argument. `hints` go to each child whose part interns builders
     /// itself (insert_built), where that part's store takes them (a state's storages take its parent and its changes, say); the others are interned as they
     /// are. One template over the builder's constness: a builder read (a view's, const) is interned as it is, nothing given back.
@@ -485,7 +485,7 @@ public:
     /// identifying fields and those its key's known parts are read from, urd::map_lookup_children) looked up the same
     /// way (a child not found names no record here, so then nothing is found; a record of its own is prepared in place),
     /// then its record; `hints` as insert gives them (find_built). Where it is found, the builder (and each built child
-    /// found) is given its key and what a lookup does not write of it (urd::build_non_lookup_from: a state's derived
+    /// found) is given its key and what a lookup does not write of it (urd::build_found_from: a state's derived
     /// atoms, say; detail::find_child).
     template<AnyBuilder B, IsBuilderStorage Storage, typename... Hints>
         requires LooksUpBuilder<Derived, built_kind_t<B>, built_context_t<B>, Storage>

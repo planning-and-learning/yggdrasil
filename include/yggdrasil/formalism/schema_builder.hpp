@@ -6,9 +6,9 @@
 
 #include "yggdrasil/formalism/schema_data.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace urd
 {
@@ -17,7 +17,7 @@ template<typename C>
 struct builder<ygg::Schema, C>
 {
     urd::key<ygg::Schema> index;
-    urd::built_t<urd::flat_vector<ygg::TypeId>, C> column_types;
+    std::vector<ygg::TypeId> column_types;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"column_types", &builder::column_types>> {}; }
 };

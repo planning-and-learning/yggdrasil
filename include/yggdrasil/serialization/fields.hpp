@@ -59,10 +59,10 @@ struct FieldWriter
 
 /// A record by its fields (urd::Fields), in order: each under its name, read through its view (an interned one's
 /// resolved through its context, whatever its key: a row's of several parts too; a borrowed, an owning or a shared
-/// view's through the record or the builder it holds, a builder's fields under its record's names). A type serialized
-/// otherwise declares describe_fields beside it.
+/// view's through the record or the builder it holds, a builder's fields under its record's names, and a builder of a
+/// kind of no record under its own). A type serialized otherwise declares describe_fields beside it.
 template<typename Archive, urd::View V>
-    requires urd::HasFields<urd::data<urd::view_kind_t<V>>>
+    requires urd::HasFields<urd::data<urd::view_kind_t<V>>> || urd::HasFields<urd::record_of<V>>
 void describe_fields(Archive& ar, std::type_identity<V> /*type*/)
 { detail::describe_record<urd::record_of<V>>(ar); }
 

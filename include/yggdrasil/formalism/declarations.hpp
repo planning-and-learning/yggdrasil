@@ -15,11 +15,11 @@
 #include <string_view>
 #include <tuple>
 #include <type_traits>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/canonical.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/data.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
 #include <urd/tags.hpp>
 
@@ -34,6 +34,7 @@ namespace ygg
 struct Schema
 {
     static constexpr std::string_view name = "Schema";
+    using storage = urd::interned;
 };
 
 /// Column labels, distinct from tuple values and positions.
@@ -46,12 +47,14 @@ struct ColumnLayout;
 struct Columns
 {
     static constexpr std::string_view name = "Columns";
+    using storage = urd::interned;
 };
 
 template<typename F>
 struct Relation
 {
     static constexpr std::string_view name = urd::joined_name<"Relation", F::name>;
+    using storage = urd::interned;
 };
 
 /// A row of family F (predicates, actions, ..., Schema): its values, stored once per pool, its relation's (its key's
@@ -62,6 +65,7 @@ template<typename F>
 struct Row
 {
     static constexpr std::string_view name = urd::joined_name<"Row", F::name>;
+    using storage = urd::interned;
 };
 
 /// A row as its pool's slot holds it, read on demand (row_data.hpp).
@@ -315,6 +319,7 @@ concept NestsRepositories = requires { typename R::NestedRepositories; };
 struct Object
 {
     static constexpr std::string_view name = "Object";
+    using storage = urd::interned;
 };
 
 }  // namespace ygg::formalism

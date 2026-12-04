@@ -11,8 +11,8 @@ def test_a_relation_builder_inserts_in_tuple_order_and_reads_through_its_view() 
     repository = f.RelationRepository()
     records = f.RowSchemaRecords()
     columns = [
-        f.ColumnLayoutData(f.ColumnIndex(0), f.ColumnType.UINT32),
-        f.ColumnLayoutData(f.ColumnIndex(1), f.ColumnType.UINT32),
+        f.ColumnLayout(f.ColumnIndex(0), f.ColumnType.UINT32),
+        f.ColumnLayout(f.ColumnIndex(1), f.ColumnType.UINT32),
     ]
     relation = f.RelationSchemaBuilder()
     relation.initialize(
@@ -41,7 +41,7 @@ def test_a_schema_builder_is_set_from_its_records_form_without_a_repository() ->
 def test_a_relation_builder_keeps_its_repository_and_records_alive() -> None:
     repository = f.RelationRepository()
     records = f.RowSchemaRecords()
-    columns = [f.ColumnLayoutData(f.ColumnIndex(0), f.ColumnType.UINT32)]
+    columns = [f.ColumnLayout(f.ColumnIndex(0), f.ColumnType.UINT32)]
     relation = f.RelationSchemaBuilder()
     relation.initialize(repository, repository.insert(f.SchemaData([f.ColumnType.UINT32]))[0].index(), columns)
     relation.insert(repository, records, [3])

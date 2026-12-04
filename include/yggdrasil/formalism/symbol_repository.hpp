@@ -13,7 +13,7 @@
 #include <tuple>
 #include <type_traits>
 #include <urd/config.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/memory.hpp>
 #include <urd/repr/records/arena.hpp>
 #include <urd/repr/records/records.hpp>

@@ -19,7 +19,7 @@
 #include <string_view>
 #include <type_traits>
 #include <typeinfo>
-#include <urd/elements/child_view.hpp>
+#include <urd/elements/child.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/equal_to.hpp>
 #include <urd/elements/hash.hpp>
@@ -307,17 +307,29 @@ template<Described T>
 void tag_invoke(boost::json::value_from_tag, boost::json::value& result, const T& value, Dictionaries* dictionaries)
 { result = dictionaries->convert(value); }
 
+/// A plain value with fields reached through boost::json (an element of a nested range): an object of its fields.
+template<PlainFields T>
+    requires(!Described<T>)
+void tag_invoke(boost::json::value_from_tag, boost::json::value& result, const T& value, Dictionaries* dictionaries)
+{ result = dictionaries->convert(value); }
+
 /// A nonnegative integer of its own type (ygg::UnsignedInteger: a parameter's position, an FDR value): its value.
 template<typename T>
     requires std::derived_from<T, ygg::UnsignedInteger<T>>
 void tag_invoke(boost::json::value_from_tag, boost::json::value& result, const T& value, Dictionaries* /*dictionaries*/)
 { result = value.value; }
 
-/// An enum that names its values (to_string, found by its namespace): its name.
+/// An enum that names its values (to_string, found by its namespace) and is not formatted as a number: its name.
 template<typename E>
-    requires std::is_enum_v<E> && requires(E value) { std::string(to_string(value)); }
+    requires std::is_enum_v<E> && requires(E value) { std::string(to_string(value)); } && (!requires(E value) { format_as(value); })
 void tag_invoke(boost::json::value_from_tag, boost::json::value& result, const E& value, Dictionaries* /*dictionaries*/)
 { result = std::string(to_string(value)); }
+
+/// An enum formatted as a number (format_as, found by its namespace: a column's TypeId): that number.
+template<typename E>
+    requires std::is_enum_v<E> && requires(E value) { { format_as(value) } -> std::integral; }
+void tag_invoke(boost::json::value_from_tag, boost::json::value& result, const E& value, Dictionaries* /*dictionaries*/)
+{ result = format_as(value); }
 
 /// A key not read through its context (an index held as a value, a column's object index): its value, or the values of
 /// its parts in order where it has several.

@@ -22,7 +22,7 @@
 #include <stdexcept>
 #include <type_traits>
 #include <urd/access.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/hash.hpp>
 #include <urd/elements/prehashed.hpp>
 #include <urd/memory.hpp>

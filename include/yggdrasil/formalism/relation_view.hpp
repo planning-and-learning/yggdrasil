@@ -49,13 +49,13 @@ public:
     [[nodiscard]] auto rows() const { return self().template member<&urd::record_of<V>::rows>(); }
 
     /// Its columns, labeled and typed.
-    [[nodiscard]] std::span<const urd::data<ygg::ColumnLayout>> columns() const
+    [[nodiscard]] std::span<const ygg::ColumnLayout> columns() const
     {
         return urd::visit_view(layout(),
                                [](const auto& columns)
                                {
                                    const auto& values = columns.values();
-                                   return std::span<const urd::data<ygg::ColumnLayout>>(values.data(), values.size());
+                                   return std::span<const ygg::ColumnLayout>(values.data(), values.size());
                                });
     }
 

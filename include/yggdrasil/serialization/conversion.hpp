@@ -7,7 +7,7 @@
 #include <boost/json.hpp>
 #include <ranges>
 #include <type_traits>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 
 namespace boost::json

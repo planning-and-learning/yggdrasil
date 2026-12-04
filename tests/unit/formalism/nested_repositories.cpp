@@ -16,7 +16,7 @@
 #include <stdexcept>
 #include <type_traits>
 #include <urd/elements/copy.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 #include <utility>
 #include <yggdrasil/formalism/builder.hpp>
@@ -27,14 +27,17 @@ namespace
 {
 struct Name
 {
+    using storage = urd::interned;
 };
 
 struct Tag
 {
+    using storage = urd::interned;
 };
 
 struct Item
 {
+    using storage = urd::interned;
 };
 }  // namespace
 
@@ -351,9 +354,9 @@ TEST(Nests, CopiesNoRecordOfANestedKind)
 }
 // A child of a kind a nested repository holds is built in the repository owning it, as its view is read there: an
 // item's tag in Tags, a tag's name in Names (urd::child_context); a builder storage of Items pools each so.
-static_assert(std::same_as<urd::built_t<urd::index<Tag>, Items>, urd::child<Tag, Tags, urd::key<Tag>>>);
-static_assert(std::same_as<urd::built_t<urd::index<Name>, Tags>, urd::child<Name, Names, urd::key<Name>>>);
-static_assert(std::same_as<urd::built_t<urd::index<Item>, Items>, urd::child<Item, Items, urd::key<Item>>>);
+static_assert(std::same_as<urd::child<Tag, Items>, urd::basic_child<Tag, Tags>>);
+static_assert(std::same_as<urd::child<Name, Tags>, urd::basic_child<Name, Names>>);
+static_assert(std::same_as<urd::child<Item, Items>, urd::basic_child<Item, Items>>);
 
 }  // namespace
 
@@ -372,7 +375,7 @@ template<typename C>
 struct urd::builder<Tag, C>
 {
     urd::key<Tag> index;
-    urd::built_t<urd::index<Name>, C> name;
+    urd::child<Name, C> name;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
 };
@@ -381,7 +384,7 @@ template<typename C>
 struct urd::builder<Item, C>
 {
     urd::key<Item> index;
-    urd::built_t<urd::index<Tag>, C> tag;
+    urd::child<Tag, C> tag;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"tag", &builder::tag>> {}; }
 };

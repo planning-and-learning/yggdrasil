@@ -11,7 +11,7 @@
 #include <gtest/gtest.h>
 #include <type_traits>
 #include <urd/elements/copy.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 #include <yggdrasil/formalism/symbol_context_impl.hpp>
 

@@ -13,13 +13,14 @@
 #include <boost/mp11.hpp>
 #include <cstddef>
 #include <type_traits>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 
 namespace ygg::tests::symbol_context
 {
 struct Name
 {
+    using storage = urd::interned;
 };
 }  // namespace ygg::tests::symbol_context
 

@@ -21,7 +21,7 @@
 #include <stdexcept>
 #include <tuple>
 #include <type_traits>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/keyed.hpp>
 #include <urd/repr/maps/index_map.hpp>
 #include <urd/repr/wrappers/layer.hpp>
@@ -45,6 +45,7 @@ struct Group
 
 struct Member
 {
+    using storage = urd::interned;
 };
 }  // namespace
 

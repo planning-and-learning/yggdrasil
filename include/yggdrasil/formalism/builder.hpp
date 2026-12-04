@@ -9,7 +9,8 @@
 #include <boost/mp11.hpp>
 #include <concepts>
 #include <memory>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
+#include <urd/elements/builder_pools.hpp>
 #include <urd/elements/children.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/data.hpp>
@@ -17,10 +18,11 @@
 
 namespace ygg::formalism
 {
-/// One pool of reusable builders and one of reusable records per type, behind a pointer: a writer checks out a builder
-/// of T (checkout<T>()), fills it, and interns it into a repository of its context C (repository.insert(builder,
-/// storage)), which writes it into a scratch record of T (scratch<T>()). builder_impl.hpp defines the pools (Families of
-/// urd slots) and the members, and a library instantiates its storages in one source (builder_instantiations.hpp), so
+/// One pool of reusable builders per type (urd's BuilderPools: a type needs only its builder) and one of reusable records
+/// per type that has a record, behind a pointer: a writer checks out a builder of T (checkout<T>()), fills it, and interns
+/// it into a repository of its context C (repository.insert(builder, storage)), which writes it into a scratch record of
+/// T (scratch<T>(): a type of no record, a builder only, is never interned). builder_impl.hpp defines the pools and the
+/// members, and a library instantiates its storages in one source (builder_instantiations.hpp), so
 /// that its other sources complete no pool. A specialization over its type list, so that clang matches the out-of-line
 /// members, whose constraints name the types, to their declarations (as SymbolContext).
 template<typename C, typename Types>
@@ -28,7 +30,7 @@ class BasicBuilderStorage;
 
 /// A builder of T as a storage of repository C pools it: read through the context its records are (urd::record_context).
 template<typename T, typename C>
-using PooledBuilder = urd::builder<T, urd::record_context_t<T, C>>;
+using PooledBuilder = urd::pooled_builder<T, C>;
 
 template<typename C, typename... Ts>
 class BasicBuilderStorage<C, boost::mp11::mp_list<Ts...>>
@@ -61,7 +63,7 @@ public:
     /// A pooled record of T, emptied field by field (urd::clear_fields), its buffers kept: what a builder is interned
     /// through.
     template<typename T>
-        requires(boost::mp11::mp_contains<boost::mp11::mp_list<Ts...>, T>::value)
+        requires(boost::mp11::mp_contains<boost::mp11::mp_list<Ts...>, T>::value && urd::RecordFields<T>)
     [[nodiscard]] urd::handle<urd::data<T>> scratch()
     { return do_scratch<T>(); }
 

@@ -57,10 +57,10 @@ struct ScratchRelation
 
     /// Gives its builder these columns (validated) and, as its pool, the Schema of their types, inserted into its
     /// repository as any record (written in schema_kept: no allocation once warm).
-    void initialize(std::span<const urd::data<ColumnLayout>> columns)
+    void initialize(std::span<const ColumnLayout> columns)
         requires std::same_as<F, Schema>
     {
-        const auto types = columns | std::views::transform(&urd::data<ColumnLayout>::type);
+        const auto types = columns | std::views::transform(&ColumnLayout::type);
         schema_kept.column_types.set(types.begin(), types.end());
         relation.initialize(rows, rows.insert(schema_kept).first.index(), columns);
     }
@@ -74,7 +74,7 @@ struct ScratchRelation
     {
         const auto columns = view().columns();
         columns_kept.values.set(columns.begin(), columns.end());               // its buffer kept: no allocation once warm
-        const auto pool = std::get<urd::interned_child<F, C>>(relation.pool);  // interned by its initialization
+        const auto pool = std::get<urd::key_t<F>>(relation.pool);  // interned by its initialization
         rows.clear();
         relation.layout = rows.insert(columns_kept).first.index();  // validated when it was initialized
         relation.pool = pool;
@@ -110,7 +110,7 @@ class ScratchRelations
 public:
     /// A scratch relation of these columns (validated) in the pool `pool`: its repository cleared, its builder
     /// initialized.
-    [[nodiscard]] urd::handle<ScratchRelation<F, C>> draw(urd::index<F> pool, std::span<const urd::data<ColumnLayout>> columns)
+    [[nodiscard]] urd::handle<ScratchRelation<F, C>> draw(urd::index<F> pool, std::span<const ColumnLayout> columns)
     {
         auto drawn = m_slots.make_handle(columns.size());
         drawn->rows.clear();
@@ -119,7 +119,7 @@ public:
     }
 
     /// A free relation of these columns (validated), its pool the Schema of their types.
-    [[nodiscard]] urd::handle<ScratchRelation<F, C>> draw(std::span<const urd::data<ColumnLayout>> columns)
+    [[nodiscard]] urd::handle<ScratchRelation<F, C>> draw(std::span<const ColumnLayout> columns)
         requires std::same_as<F, Schema>
     {
         auto drawn = m_slots.make_handle(columns.size());

@@ -10,7 +10,7 @@
 #include <concepts>
 #include <cstddef>
 #include <ranges>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/hash.hpp>
 #include <urd/elements/packed_row.hpp>
 #include <urd/repr/containers/schema_rows.hpp>
@@ -75,13 +75,13 @@ struct data<ygg::Row<F>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &data::relation>, urd::field<"values", &data::values>> {}; }
+    /// Its relation is a key part (urd::key_part): its key reads it (its first part), it selects its slot, and a lookup
+    /// by identity writes it.
+    static constexpr auto fields() noexcept
+    { return urd::Fields<urd::field<"relation", &data::relation, urd::key_part>, urd::field<"values", &data::values>> {}; }
 
     /// Its content alone: the relation selects the slot, the values are what the slot deduplicates.
     static constexpr auto identifying_members() noexcept { return urd::Members<&data::values> {}; }
-
-    /// Its relation, which its key reads (its first part) and which selects its slot: a lookup by identity writes it.
-    static constexpr auto key_members() noexcept { return urd::Members<&data::relation> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 

@@ -5,7 +5,7 @@
 
 from pyyggdrasil._pyyggdrasil.formalism import (
     ColumnIndex,
-    ColumnLayoutData,
+    ColumnLayout,
     Columns,
     ColumnsBuilder,
     ColumnsBuilderView,
@@ -40,7 +40,7 @@ from pyyggdrasil._pyyggdrasil.formalism import (
 
 __all__ = [
     "ColumnIndex",
-    "ColumnLayoutData",
+    "ColumnLayout",
     "ColumnType",
     "Columns",
     "ColumnsBuilder",

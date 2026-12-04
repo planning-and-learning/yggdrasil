@@ -22,8 +22,14 @@
 
 namespace
 {
-struct Object;
-struct Predicate;
+struct Object
+{
+    using storage = urd::interned;
+};
+struct Predicate
+{
+    using storage = urd::interned;
+};
 }  // namespace
 
 template<>

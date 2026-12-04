@@ -20,6 +20,7 @@
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/variant.h>
 #include <span>
+#include <string>
 #include <urd/python/bindings.hpp>
 #include <urd/python/owner.hpp>
 
@@ -55,7 +56,15 @@ void bind_formalism_module_definitions(nb::module_& m)
         .value("FLOAT64", ygg::type_id<double>)
         .value("BOOL", ygg::type_id<bool>)
         .value("OBJECT", ygg::type_id<urd::index<ygg::formalism::Object>>);
-    urd::python::bind_data<ygg::ColumnLayout>(m);
+    // A column's label and type, a plain value (no store holds it).
+    nb::class_<ygg::ColumnLayout>(m, "ColumnLayout", "A column: its label and type, a plain value.")
+        .def(nb::init<urd::index<ygg::Column>, ygg::TypeId>(), nb::arg("label"), nb::arg("type"))
+        .def_rw("label", &ygg::ColumnLayout::label)
+        .def_rw("type", &ygg::ColumnLayout::type)
+        .def("__eq__", [](const ygg::ColumnLayout& lhs, const ygg::ColumnLayout& rhs) { return lhs == rhs; })
+        .def("__repr__",
+             [](const ygg::ColumnLayout& column)
+             { return "ColumnLayout(label=" + std::to_string(column.label.value) + ", type=" + std::to_string(static_cast<std::uint32_t>(column.type)) + ")"; });
     urd::python::bind_index<urd::key<ygg::Schema, ygg::Row<ygg::Schema>>>(m);
 
     // The records: <Name>Index, <Name>Data, <Name>Builder and <Name>, the view.

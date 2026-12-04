@@ -18,9 +18,9 @@
 #include <span>
 #include <stdexcept>
 #include <type_traits>
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
 #include <utility>
 
@@ -30,7 +30,7 @@ namespace ygg
 /// labels distinct (validate_columns: std::invalid_argument otherwise).
 template<typename Repository>
 void prepare_for_insert(const Repository& /*repository*/, urd::data<Columns>& columns)
-{ ygg::validate_columns(std::span<const urd::data<ColumnLayout>>(columns.values.data(), columns.values.size())); }
+{ ygg::validate_columns(std::span<const ColumnLayout>(columns.values.data(), columns.values.size())); }
 
 /// A relation record made canonical and checked before it is inserted (by the repository's one insert): its rows in tuple order,
 /// unique; its columns' types its pool's (its relation symbol's: std::out_of_range where no layer holds it; its
@@ -41,8 +41,8 @@ void prepare_for_insert(const Repository& repository, urd::data<Relation<F>>& re
 {
     ygg::canonicalize(relation, repository);
     const auto& values = repository[relation.layout]->values;
-    const auto columns = std::span<const urd::data<ColumnLayout>>(values.data(), values.size());
-    if (!std::ranges::equal(repository.view(relation.pool).column_types(), columns, {}, {}, &urd::data<ColumnLayout>::type))
+    const auto columns = std::span<const ColumnLayout>(values.data(), values.size());
+    if (!std::ranges::equal(repository.view(relation.pool).column_types(), columns, {}, {}, &ColumnLayout::type))
         throw std::invalid_argument("Repository: the columns' types are not the pool's.");
     // ponytail: an assert, not a throw: O(rows) per insert (user). Catches ids beyond the pool (e.g. of another
     // repository), not an id that happens to exist in both.
@@ -79,7 +79,7 @@ using built_context_t = urd::builder_context_t<std::remove_const_t<B>>;
 
 /// Whether P (a repository, or a part of one) interns a builder B through a builder storage (insert(built, storage));
 /// whether it finds the record B writes (find(built, storage)). Each gives the builder the stored record's key and what
-/// a lookup does not write of it (urd::build_non_lookup_from), so the builder is written into.
+/// a lookup does not write of it (urd::build_found_from), so the builder is written into.
 template<typename P, typename B, typename Storage>
 concept InsertsBuilder = requires(P& held, B& built, Storage& storage) { held.insert(built, storage); };
 
@@ -150,14 +150,14 @@ concept WritableBuilder = urd::Builder<std::remove_const_t<Form>> && !std::is_co
 
 /// A builder given back what its insert gave (the view of its record, and whether it was new): its record's key
 /// (urd::build_key_from); where the record was stored already, also what of it a lookup does not write
-/// (urd::build_non_lookup_from: a state's derived atoms, say).
+/// (urd::build_found_from: a state's derived atoms, say).
 template<typename V, typename B>
 void give_back_inserted(const std::pair<V, bool>& inserted, B& built)
 {
     if (inserted.second)
         urd::build_key_from(inserted.first, built);
     else
-        urd::build_non_lookup_from(inserted.first, built);
+        urd::build_found_from(inserted.first, built);
 }
 
 /// A builder given back what its lookup found: the record's key and what of it a lookup does not write; nothing where
@@ -166,7 +166,7 @@ template<typename V, typename B>
 void give_back_found(const std::optional<V>& found, B& built)
 {
     if (found.has_value())
-        urd::build_non_lookup_from(*found, built);
+        urd::build_found_from(*found, built);
 }
 
 /// A child of another repository, which no repository reached through this one holds: it is interned in its own

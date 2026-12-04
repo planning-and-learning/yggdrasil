@@ -8,9 +8,9 @@
 #include "yggdrasil/formalism/row_data.hpp"
 #include "yggdrasil/formalism/values.hpp"
 
-#include <urd/elements/builder.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 
 namespace urd
 {
@@ -20,8 +20,8 @@ template<typename F, typename C>
 struct builder<ygg::Row<F>, C>
 {
     urd::key<ygg::Row<F>> index;
-    urd::built_t<urd::index<F>, C> relation;
-    urd::built_t<urd::flat_vector<ygg::Value>, C> values;
+    urd::child<F, C> relation;
+    std::vector<ygg::Value> values;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &builder::relation>, urd::field<"values", &builder::values>> {}; }
 };

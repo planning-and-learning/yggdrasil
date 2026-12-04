@@ -10,7 +10,7 @@
 #include "yggdrasil/formalism/schema_data.hpp"
 #include "yggdrasil/formalism/values.hpp"
 
-#include <urd/elements/flat.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <utility>
 
 namespace urd
