@@ -76,14 +76,11 @@ void bind_formalism_module_definitions(nb::module_& m)
         .def(nb::init<>());
     urd::python::bind_record<RelationTag, RelationRepository>(m);
 
-    // The views of a builder's children in each form: built (<Name>BuilderView), a record not interned yet
-    // (<Name>RecordView).
-    urd::python::bind_record_views<ygg::Schema, RelationRepository>(m);
-    urd::python::bind_record_views<ygg::Columns, RelationRepository>(m);
-    urd::python::bind_view<ygg::RowBuilderView<ygg::Schema, RelationRepository>>(m);
+    // The views of a builder's children as a record not interned yet (<Name>DataView); their builders' views
+    // (<Name>BuilderView, a relation builder's too: RelationRepository.view(builder)) are bind_record's.
+    urd::python::bind_data_views<ygg::Schema, RelationRepository>(m);
+    urd::python::bind_data_views<ygg::Columns, RelationRepository>(m);
     urd::python::bind_view<urd::borrowed_view<ygg::Row<ygg::Schema>, RelationRepository>>(m);
-    // A relation builder read through its repository (RelationRepository.view(builder)): RelationSchemaBuilderView.
-    urd::python::bind_view<RelationBuilderView>(m);
 
     nb::class_<ygg::FreeRelationStorage>(m, "FreeRelationStorage", "The builders and scratch records free relations are interned through; create once, reuse.")
         .def(nb::init<>());
