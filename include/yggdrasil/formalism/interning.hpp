@@ -42,7 +42,7 @@ void prepare_for_insert(const Repository& repository, urd::data<Relation<F>>& re
     ygg::canonicalize(relation, repository);
     const auto& values = repository[relation.layout]->values;
     const auto columns = std::span<const ColumnLayout>(values.data(), values.size());
-    if (!std::ranges::equal(repository.view(relation.pool).column_types(), columns, {}, {}, &ColumnLayout::type))
+    if (!std::ranges::equal(repository.view_at(relation.pool).column_types(), columns, {}, {}, &ColumnLayout::type))
         throw std::invalid_argument("Repository: the columns' types are not the pool's.");
     // ponytail: an assert, not a throw: O(rows) per insert (user). Catches ids beyond the pool (e.g. of another
     // repository), not an id that happens to exist in both.
@@ -278,7 +278,7 @@ auto find_child(C& repository, Storage& storage, Form& form, const Hints&... hin
 template<typename C, typename T, typename K>
 void check_own(const C& repository, const urd::index_view<T, C, K>& interned)
 {
-    if (repository.view(interned.index()) != interned)
+    if (repository.view_at(interned.index()) != interned)
         throw std::invalid_argument("ygg::formalism: a view of another repository");
 }
 

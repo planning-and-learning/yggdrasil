@@ -1321,7 +1321,7 @@ TEST(YggdrasilTests, CommonRepositoryThrowsForMissingSymbolIndices)
 
     EXPECT_THROW((void) repository.at(urd::index<RepositoryTypesElement>(0)), std::out_of_range);
     EXPECT_EQ(repository.owner(urd::index<RepositoryTypesElement>(0)), nullptr);
-    EXPECT_THROW(static_cast<void>(repository.view(urd::index<RepositoryTypesElement>(0))), std::out_of_range);
+    EXPECT_THROW(static_cast<void>(repository.view_at(urd::index<RepositoryTypesElement>(0))), std::out_of_range);
 
     auto data = urd::data<RepositoryTypesElement> {};
     data.value = 7;
@@ -1331,7 +1331,7 @@ TEST(YggdrasilTests, CommonRepositoryThrowsForMissingSymbolIndices)
     EXPECT_EQ(repository[view.index()]->value, 7);
     EXPECT_EQ(repository.owner(view.index()), &repository);
     EXPECT_THROW((void) repository.at(urd::index<RepositoryTypesElement>(1)), std::out_of_range);
-    EXPECT_THROW(static_cast<void>(repository.view(urd::index<RepositoryTypesElement>(1))), std::out_of_range);
+    EXPECT_THROW(static_cast<void>(repository.view_at(urd::index<RepositoryTypesElement>(1))), std::out_of_range);
 }
 
 TEST(YggdrasilTests, CommonRepositoryThrowsForMissingRowIndices)
@@ -1345,10 +1345,7 @@ TEST(YggdrasilTests, CommonRepositoryThrowsForMissingRowIndices)
 
     EXPECT_THROW(static_cast<void>(repository.at(missing)), std::out_of_range);
     EXPECT_EQ(repository.owner(missing), nullptr);
-    EXPECT_THROW(static_cast<void>(urd::resolve(missing, repository)), std::out_of_range);
-    const auto rows = std::array { urd::index<Row<RepositoryTypesRelation>>(0) };
-    const auto bindings = rows_view(relation, rows, repository);
-    EXPECT_THROW((void) bindings[0], std::out_of_range);
+    EXPECT_THROW(static_cast<void>(repository.view_at(missing)), std::out_of_range);
 
     const auto [view, created] = insert_values(repository, relation, { ygg::encode_value(urd::index<Object>(0)), ygg::encode_value(urd::index<Object>(1)) });
 
@@ -1360,9 +1357,9 @@ TEST(YggdrasilTests, CommonRepositoryThrowsForMissingRowIndices)
     const auto missing_relation =
         urd::key<RepositoryTypesRelation, Row<RepositoryTypesRelation>> { urd::index<RepositoryTypesRelation>(1), urd::index<Row<RepositoryTypesRelation>>(0) };
     EXPECT_THROW(static_cast<void>(repository.at(missing_row)), std::out_of_range);
-    EXPECT_THROW(static_cast<void>(urd::resolve(missing_row, repository)), std::out_of_range);
+    EXPECT_THROW(static_cast<void>(repository.view_at(missing_row)), std::out_of_range);
     EXPECT_THROW(static_cast<void>(repository.at(missing_relation)), std::out_of_range);
-    EXPECT_THROW(static_cast<void>(urd::resolve(missing_relation, repository)), std::out_of_range);
+    EXPECT_THROW(static_cast<void>(repository.view_at(missing_relation)), std::out_of_range);
 }
 
 /// Whether the repository holds an index or binding key (some layer owns it), or the record a view denotes.

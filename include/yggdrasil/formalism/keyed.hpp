@@ -11,6 +11,7 @@
 #include "yggdrasil/formalism/nested.hpp"
 
 #include <boost/mp11.hpp>
+#include <cassert>
 #include <cstddef>
 #include <optional>
 #include <stdexcept>
@@ -109,9 +110,18 @@ public:
     template<typename... Ks>
     [[nodiscard]] const std::remove_const_t<O>* owner(urd::key<Ks...> key) const;
 
-    /// A key as its view, through the layer that owns its record (owner()); std::out_of_range where no layer holds it.
+    /// A key as its view, through the layer that owns its record; some layer must hold the key (unchecked, as
+    /// operator[]): a key read out of a stored record, or one stored just now. What a view resolves its children by.
     template<typename... Ks>
     [[nodiscard]] urd::index_view<kind_of_key<urd::key<Ks...>>, std::remove_const_t<O>, urd::key<Ks...>> view(urd::key<Ks...> key) const
+    {
+        assert(contains(key) && "ygg::formalism::HeldPart::view: no layer holds the key");
+        return { key, held_owner(key) };
+    }
+
+    /// As view, checked: std::out_of_range where no layer holds the key (a key from elsewhere: a caller's, Python's).
+    template<typename... Ks>
+    [[nodiscard]] urd::index_view<kind_of_key<urd::key<Ks...>>, std::remove_const_t<O>, urd::key<Ks...>> view_at(urd::key<Ks...> key) const
     {
         if (const auto* layer = owner(key))
             return { key, layer };
@@ -182,10 +192,19 @@ public:
     { m_store->unpack_built(key, built); }
 
 private:
-    /// The layer that owns the record of a key some layer holds (found or inserted just now): of its owner and the layers
-    /// below it, the first that holds it itself.
+    /// The layer that owns the record of a key some layer holds (read out of a stored record, found or inserted just now):
+    /// of its owner and the layers below it, the first that holds it itself. Inline: every view of a child walks it.
     template<typename... Ks>
-    [[nodiscard]] const std::remove_const_t<O>* held_owner(urd::key<Ks...> key) const;
+    [[nodiscard]] const std::remove_const_t<O>* held_owner(urd::key<Ks...> key) const
+    {
+        const std::remove_const_t<O>* layer = m_owner;
+        while (!layer->owns(key))
+        {
+            layer = layer->parent();
+            assert(layer != nullptr && "ygg::formalism::HeldPart: no layer holds the key");
+        }
+        return layer;
+    }
 };
 
 namespace detail
@@ -420,11 +439,17 @@ public:
     }
 
     /// A key as its view, through the part that resolves it (a held part's through the layer that owns the record, at
-    /// any depth); std::out_of_range where no layer holds it.
+    /// any depth); some layer must hold the key (unchecked, as operator[]).
     template<typename... Ks>
         requires OnePartHolds<key_parts<Derived, false>, urd::key<Ks...>, false>
     [[nodiscard]] urd::index_view<kind_of_key<urd::key<Ks...>>, Owner<kind_of_key<urd::key<Ks...>>>, urd::key<Ks...>> view(urd::key<Ks...> key) const
     { return part_of<urd::key<Ks...>, false>(self()).view(key); }
+
+    /// As view, checked: std::out_of_range where no layer holds the key.
+    template<typename... Ks>
+        requires OnePartHolds<key_parts<Derived, false>, urd::key<Ks...>, false>
+    [[nodiscard]] urd::index_view<kind_of_key<urd::key<Ks...>>, Owner<kind_of_key<urd::key<Ks...>>>, urd::key<Ks...>> view_at(urd::key<Ks...> key) const
+    { return part_of<urd::key<Ks...>, false>(self()).view_at(key); }
 
     /// A record held outside the repository, as its view (the record must outlive the view; never a temporary): through
     /// this repository where one of its own parts holds its kind; else as the repository nested in it that holds the

@@ -108,19 +108,6 @@ template<typename... Ks>
 bool HeldPart<O, P>::owns(urd::key<Ks...> key) const
 { return urd::owns_key(*m_store, key); }
 
-template<typename O, std::size_t P>
-template<typename... Ks>
-const std::remove_const_t<O>* HeldPart<O, P>::held_owner(urd::key<Ks...> key) const
-{
-    const std::remove_const_t<O>* layer = m_owner;
-    while (!layer->owns(key))
-    {
-        layer = layer->parent();
-        assert(layer != nullptr && "ygg::formalism::HeldPart: no layer holds the key");
-    }
-    return layer;
-}
-
 }  // namespace ygg::formalism
 
 #endif
