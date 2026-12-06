@@ -14,6 +14,7 @@
 #include <urd/elements/hash.hpp>
 #include <urd/elements/packed_row.hpp>
 #include <urd/repr/containers/schema_rows.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -63,11 +64,11 @@ struct data<ygg::Row<F>>
     /// key, its relation then this).
     urd::key<ygg::Row<F>> index;
     urd::index<F> relation;
-    urd::flat_vector<ygg::Value> values;
+    urd::Store<urd::sequence<ygg::Value>, urd::flat> values;
 
     data() = default;
 
-    data(urd::index<F> relation_, urd::flat_vector<ygg::Value> values_) : index(), relation(relation_), values(std::move(values_)) {}
+    data(urd::index<F> relation_, urd::Store<urd::sequence<ygg::Value>, urd::flat> values_) : index(), relation(relation_), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

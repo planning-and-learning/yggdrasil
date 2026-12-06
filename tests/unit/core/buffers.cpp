@@ -5,14 +5,15 @@
 
 #include <gtest/gtest.h>
 #include <string>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace
 {
 struct Record
 {
     int depth = 0;
-    std::vector<int> rest;
+    urd::Store<urd::sequence<int>> rest;
 };
 }
 
@@ -20,19 +21,19 @@ struct Record
 // its own; a value without clear() is reset to its default.
 TEST(Buffers, DrawsEmptyBuffersThatKeepTheirCapacity)
 {
-    auto buffers = ygg::Buffers<std::vector<int>, std::string, Record>();
-    const auto* first = static_cast<const std::vector<int>*>(nullptr);
+    auto buffers = ygg::Buffers<urd::Store<urd::sequence<int>>, std::string, Record>();
+    const auto* first = static_cast<const urd::Store<urd::sequence<int>>*>(nullptr);
     {
-        auto list = buffers.draw<std::vector<int>>();
+        auto list = buffers.draw<urd::Store<urd::sequence<int>>>();
         list->assign(64, 1);
         first = list.get();
     }
     {
-        auto list = buffers.draw<std::vector<int>>();
+        auto list = buffers.draw<urd::Store<urd::sequence<int>>>();
         EXPECT_EQ(list.get(), first);
         EXPECT_TRUE(list->empty());
         EXPECT_GE(list->capacity(), 64U);
-        auto other = buffers.draw<std::vector<int>>();
+        auto other = buffers.draw<urd::Store<urd::sequence<int>>>();
         EXPECT_NE(other.get(), list.get());
     }
     auto text = buffers.draw<std::string>();

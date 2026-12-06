@@ -11,6 +11,8 @@
 #include "yggdrasil/formalism/values.hpp"
 
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <utility>
 
 namespace urd
@@ -23,11 +25,11 @@ struct data<ygg::Relation<F>>
     urd::key<ygg::Relation<F>> index;
     urd::index<F> pool;
     urd::index<ygg::Columns> layout;
-    urd::flat_vector<urd::key<F, ygg::Row<F>>> rows;
+    urd::Store<urd::sequence<urd::key<F, ygg::Row<F>>>, urd::flat> rows;
 
     data() = default;
 
-    data(urd::index<F> pool_, urd::index<ygg::Columns> layout_, urd::flat_vector<urd::key<F, ygg::Row<F>>> rows_) :
+    data(urd::index<F> pool_, urd::index<ygg::Columns> layout_, urd::Store<urd::sequence<urd::key<F, ygg::Row<F>>>, urd::flat> rows_) :
         index(),
         pool(pool_),
         layout(layout_),

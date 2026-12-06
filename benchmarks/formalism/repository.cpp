@@ -21,6 +21,8 @@
 #include <type_traits>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <urd/tags.hpp>
 #include <utility>
 
@@ -117,11 +119,11 @@ template<>
 struct data<ygg::benchmarks::SerializedSymbol>
 {
     urd::key<ygg::benchmarks::SerializedSymbol> index;
-    urd::flat_vector<urd::index<ygg::benchmarks::TrivialSymbol>> values;
+    urd::Store<urd::sequence<urd::index<ygg::benchmarks::TrivialSymbol>>, urd::flat> values;
 
     data() = default;
 
-    explicit data(urd::flat_vector<urd::index<ygg::benchmarks::TrivialSymbol>> values_) : index(), values(std::move(values_)) {}
+    explicit data(urd::Store<urd::sequence<urd::index<ygg::benchmarks::TrivialSymbol>>, urd::flat> values_) : index(), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -203,7 +205,7 @@ void set_key(urd::data<SerializedSymbol>& data, std::uint64_t key)
 
 urd::data<Binding> make_binding(urd::index<Relation> relation = urd::index<Relation>(0))
 {
-    auto objects = urd::flat_vector<Value> {};
+    auto objects = urd::Store<urd::sequence<Value>, urd::flat> {};
     objects.resize(kObjectColumns.size());
     return urd::data<Binding>(relation, std::move(objects));
 }

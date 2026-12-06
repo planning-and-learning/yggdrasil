@@ -23,6 +23,7 @@
 #include <urd/config.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/values/dense_set.hpp>
 #include <urd/store.hpp>
@@ -136,11 +137,11 @@ template<>
 struct data<ygg::tests::ConcurrentSerializedElement>
 {
     urd::key<ygg::tests::ConcurrentSerializedElement> index;
-    urd::flat_vector<urd::index<ygg::tests::ConcurrentElement>> values;
+    urd::Store<urd::sequence<urd::index<ygg::tests::ConcurrentElement>>, urd::flat> values;
 
     data() = default;
 
-    explicit data(urd::flat_vector<urd::index<ygg::tests::ConcurrentElement>> values_) : index(), values(std::move(values_)) {}
+    explicit data(urd::Store<urd::sequence<urd::index<ygg::tests::ConcurrentElement>>, urd::flat> values_) : index(), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -202,7 +203,7 @@ template<typename F>
 struct Bound
 {
     urd::index<F> relation;
-    urd::flat_vector<ygg::Value> values;
+    urd::Store<urd::sequence<ygg::Value>, urd::flat> values;
 };
 
 /// The row of `bound` stored where no layer holds it (the repository's one insert: under its relation): its view, and
@@ -210,7 +211,7 @@ struct Bound
 template<typename F, typename Repository>
 std::pair<RowView<F, Repository>, bool> insert_bound(Repository& repository, const Bound<F>& bound)
 {
-    auto content = urd::data<Row<F>>(bound.relation, urd::flat_vector<ygg::Value>(bound.values.begin(), bound.values.end()));
+    auto content = urd::data<Row<F>>(bound.relation, urd::Store<urd::sequence<ygg::Value>, urd::flat>(bound.values.begin(), bound.values.end()));
     return repository.insert(content);
 }
 
@@ -218,14 +219,14 @@ std::pair<RowView<F, Repository>, bool> insert_bound(Repository& repository, con
 template<typename F, typename Repository>
 std::optional<RowView<F, Repository>> find_bound(const Repository& repository, const Bound<F>& bound)
 {
-    auto content = urd::data<Row<F>>(bound.relation, urd::flat_vector<ygg::Value>(bound.values.begin(), bound.values.end()));
+    auto content = urd::data<Row<F>>(bound.relation, urd::Store<urd::sequence<ygg::Value>, urd::flat>(bound.values.begin(), bound.values.end()));
     return repository.find(content);
 }
 
 template<typename Width>
 Bound<ConcurrentRelation<Width>> make_binding(urd::index<ConcurrentRelation<Width>> relation, uint_t key)
 {
-    auto objects = urd::flat_vector<ygg::Value> {};
+    auto objects = urd::Store<urd::sequence<ygg::Value>, urd::flat> {};
     for (uint_t i = 0; i < 4; ++i)
         objects.push_back((key + i * 997U) & 4095U);
     return { relation, std::move(objects) };
@@ -433,7 +434,7 @@ TEST(YggdrasilTests, FormalismConcurrentPackedRepositoryRejectsWrongArityWithout
     const auto [view, created] = insert_bound(repository, make_binding<Width>(relation, 7));
     ASSERT_TRUE(created);
 
-    auto objects = urd::flat_vector<ygg::Value> {};
+    auto objects = urd::Store<urd::sequence<ygg::Value>, urd::flat> {};
     objects.push_back(0);
     objects.push_back(1);
     objects.push_back(2);

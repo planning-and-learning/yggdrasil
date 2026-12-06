@@ -28,6 +28,7 @@
 #include <urd/memory.hpp>
 #include <urd/repr/maps/index_map.hpp>
 #include <urd/repr/pools/pools.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/wrappers/layer.hpp>
 #include <urd/repr/wrappers/layered_pool.hpp>
 #include <urd/store.hpp>
@@ -88,8 +89,8 @@ public:
 
 private:
     /// A row's values with their hash (urd::hash_range, the hash its pool's layers take).
-    [[nodiscard]] static urd::prehashed<urd::flat_vector<Value>> prehashed_values(const urd::data<Row<F>>& content)
-    { return urd::prehashed<urd::flat_vector<Value>> { content.values, urd::hash_range(content.values) }; }
+    [[nodiscard]] static urd::prehashed<urd::Store<urd::sequence<Value>, urd::flat>> prehashed_values(const urd::data<Row<F>>& content)
+    { return urd::prehashed<urd::Store<urd::sequence<Value>, urd::flat>> { content.values, urd::hash_range(content.values) }; }
 };
 
 /// What a relation repository reads the column widths of a relation of family F from, when it makes the relation's

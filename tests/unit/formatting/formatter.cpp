@@ -18,6 +18,7 @@
 #include <urd/elements/hash.hpp>
 #include <urd/elements/less.hpp>
 #include <urd/format.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <variant>
@@ -70,7 +71,7 @@ TEST(YggdrasilTests, CommonCistaFormatterFormatsOptionalVectorAndVariant)
     EXPECT_EQ(fmt::format("{}", empty), "<nullopt>");
     EXPECT_EQ(fmt::format("{}", optional), "7");
 
-    auto vector = urd::flat_vector<int> {};
+    auto vector = urd::Store<urd::sequence<int>, urd::flat> {};
     vector.emplace_back(1);
     vector.emplace_back(2);
     EXPECT_EQ(fmt::format("{}", vector), "[1, 2]");

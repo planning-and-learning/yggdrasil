@@ -11,6 +11,8 @@
 #include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -21,7 +23,7 @@ struct builder<ygg::Row<F>, C>
 {
     urd::key<ygg::Row<F>> index;
     urd::child<F, C> relation;
-    std::vector<ygg::Value> values;
+    urd::Store<urd::sequence<ygg::Value>> values;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &builder::relation>, urd::field<"values", &builder::values>> {}; }
 };

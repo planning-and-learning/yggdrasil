@@ -61,7 +61,7 @@ struct ScratchRelation
         requires std::same_as<F, Schema>
     {
         const auto types = columns | std::views::transform(&ColumnLayout::type);
-        schema_kept.column_types.set(types.begin(), types.end());
+        schema_kept.column_types.assign(types.begin(), types.end());
         relation.initialize(rows, rows.insert(schema_kept).first.index(), columns);
     }
 
@@ -73,7 +73,7 @@ struct ScratchRelation
     void clear()
     {
         const auto columns = view().columns();
-        columns_kept.values.set(columns.begin(), columns.end());               // its buffer kept: no allocation once warm
+        columns_kept.values.assign(columns.begin(), columns.end());               // its buffer kept: no allocation once warm
         const auto pool = std::get<urd::key_t<F>>(relation.pool);  // interned by its initialization
         rows.clear();
         relation.layout = rows.insert(columns_kept).first.index();  // validated when it was initialized

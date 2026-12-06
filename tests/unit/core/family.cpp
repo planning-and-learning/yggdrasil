@@ -18,7 +18,8 @@
 #include <cstdint>
 #include <gtest/gtest.h>
 #include <type_traits>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace
 {
@@ -112,9 +113,9 @@ TEST(Family, ReadsEachMemberByItsHandle)
     EXPECT_EQ(urd::record_at(root, p)->arity, 2U);
     EXPECT_TRUE(urd::contains_key(root, a) && urd::contains_key(root, p));
     EXPECT_FALSE(urd::contains_key(root, urd::index<Object>(1)));
-    auto sizes = std::vector<std::size_t>();
+    auto sizes = urd::Store<urd::sequence<std::size_t>>();
     root.for_each([&](const auto& member) { sizes.push_back(member.size()); });
-    EXPECT_EQ(sizes, (std::vector<std::size_t> { 1, 1 }));
+    EXPECT_EQ(sizes, (urd::Store<urd::sequence<std::size_t>> { 1, 1 }));
 }
 
 TEST(Family, LayersEachMemberOverItsParents)

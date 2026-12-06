@@ -21,6 +21,8 @@
 #include <urd/elements/data.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <urd/tags.hpp>
 
 namespace ygg
@@ -91,7 +93,7 @@ struct urd::compressed_form<ygg::Row<F>>
     template<auto Member>
     [[nodiscard]] static auto read(const ygg::PackedRow<F>& row) noexcept
     {
-        if constexpr (std::same_as<urd::member_type_t<Member>, urd::flat_vector<ygg::Value>>)
+        if constexpr (std::same_as<urd::member_type_t<Member>, urd::Store<urd::sequence<ygg::Value>, urd::flat>>)
             return row;
         else if constexpr (std::same_as<urd::member_type_t<Member>, urd::index<F>>)
             return row.relation();

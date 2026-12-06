@@ -24,9 +24,10 @@
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/keyed.hpp>
 #include <urd/repr/maps/index_map.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/wrappers/layer.hpp>
 #include <urd/store.hpp>
-#include <vector>
+#include <urd/repr/sequences/sequence.hpp>
 
 namespace
 {
@@ -35,7 +36,7 @@ template<std::ranges::input_range Types>
 urd::index<ygg::Schema> insert_schema(ygg::FreeRelationRepository& repository, const Types& types)
 {
     auto schema = urd::data<ygg::Schema>();
-    schema.column_types.set(std::ranges::begin(types), std::ranges::end(types));
+    schema.column_types.assign(std::ranges::begin(types), std::ranges::end(types));
     return repository.insert(schema).first.index();
 }
 
@@ -123,7 +124,7 @@ TEST(KeyLookup, AnIndexIsItsSubRepositorysOwnLookup)
     auto repository = Free();
     auto columns = urd::data<ygg::Columns>();
     const auto symbol = repository.insert(columns).first.index();  // a symbol: the symbol repository
-    const auto types = std::vector<ygg::TypeId> { ygg::type_id<std::uint32_t>, ygg::type_id<bool> };
+    const auto types = urd::Store<urd::sequence<ygg::TypeId>> { ygg::type_id<std::uint32_t>, ygg::type_id<bool> };
     const auto schema = insert_schema(repository, types);  // a Schema: the relation repository
 
     EXPECT_EQ(repository[symbol]->index, symbol);
@@ -236,7 +237,7 @@ TEST(KeyLookup, ARowIsInternedFromItsBuilderAndReadByItsKey)
 {
     auto storage = ygg::FreeRelationStorage();
     auto repository = Free();
-    const auto types = std::vector<ygg::TypeId> { ygg::type_id<std::uint32_t>, ygg::type_id<bool> };
+    const auto types = urd::Store<urd::sequence<ygg::TypeId>> { ygg::type_id<std::uint32_t>, ygg::type_id<bool> };
     const auto pool = insert_schema(repository, types);
 
     auto built = FreeRowBuilder();
@@ -266,16 +267,16 @@ TEST(KeyLookup, ARowIsInternedFromItsBuilderAndReadByItsKey)
     EXPECT_TRUE(stored.get<bool>(1));
     EXPECT_EQ(stored.relation().index(), pool);
     EXPECT_EQ(repository.view(built).value(0), row[0]);
-    auto content = urd::data<ygg::Row<ygg::Schema>>(pool, urd::flat_vector<ygg::Value>(row.begin(), row.end()));
+    auto content = urd::data<ygg::Row<ygg::Schema>>(pool, urd::Store<urd::sequence<ygg::Value>, urd::flat>(row.begin(), row.end()));
     EXPECT_EQ(urd::resolve(content, repository).value(0), row[0]);
     EXPECT_EQ(urd::resolve(content, repository).get<std::uint32_t>(0), 7U);  // an owned row reads typed through its relation
     EXPECT_EQ(repository.find(content), stored);
     // Its content identifies it: hashed alike owned and packed, its relation selecting the slot, not compared.
     EXPECT_EQ(urd::Hash<urd::data<ygg::Row<ygg::Schema>>> {}(content), urd::Hash<ygg::PackedRow<ygg::Schema>> {}(row));
-    EXPECT_EQ(content, urd::data<ygg::Row<ygg::Schema>>(urd::index<ygg::Schema>(9), urd::flat_vector<ygg::Value>(row.begin(), row.end())));
+    EXPECT_EQ(content, urd::data<ygg::Row<ygg::Schema>>(urd::index<ygg::Schema>(9), urd::Store<urd::sequence<ygg::Value>, urd::flat>(row.begin(), row.end())));
 
     // A held row (a record not interned yet, as a child holds one) is interned and found like a builder: under its relation.
-    auto held = urd::data<ygg::Row<ygg::Schema>>(pool, urd::flat_vector<ygg::Value>(row.begin(), row.end()));
+    auto held = urd::data<ygg::Row<ygg::Schema>>(pool, urd::Store<urd::sequence<ygg::Value>, urd::flat>(row.begin(), row.end()));
     EXPECT_EQ(ygg::formalism::detail::insert_child(repository, storage, held), std::pair(stored, false));
     held.values[1] = ygg::encode(false, ygg::type_id<bool>);
     EXPECT_FALSE(ygg::formalism::detail::find_child(repository, storage, held).has_value());
@@ -310,16 +311,16 @@ TEST(KeyLookup, ALayersOwnPoolFindsTheRowsOfThePoolBelow)
 {
     auto parent = ygg::FreeRelationRepository();
     const auto relation = insert_schema(parent, std::array { ygg::type_id<std::uint32_t> });
-    auto below = urd::data<ygg::Row<ygg::Schema>>(relation, urd::flat_vector<ygg::Value> { 1 });
+    auto below = urd::data<ygg::Row<ygg::Schema>>(relation, urd::Store<urd::sequence<ygg::Value>, urd::flat> { 1 });
     const auto [below_view, below_inserted] = parent.insert(below);
     ASSERT_TRUE(below_inserted);
 
     auto child = ygg::FreeRelationRepository(&parent);
-    auto own = urd::data<ygg::Row<ygg::Schema>>(relation, urd::flat_vector<ygg::Value> { 2 });
+    auto own = urd::data<ygg::Row<ygg::Schema>>(relation, urd::Store<urd::sequence<ygg::Value>, urd::flat> { 2 });
     const auto [own_view, own_inserted] = child.insert(own);
     ASSERT_TRUE(own_inserted);
 
-    auto again = urd::data<ygg::Row<ygg::Schema>>(relation, urd::flat_vector<ygg::Value> { 1 });
+    auto again = urd::data<ygg::Row<ygg::Schema>>(relation, urd::Store<urd::sequence<ygg::Value>, urd::flat> { 1 });
     const auto found_again = child.find(again);
     ASSERT_TRUE(found_again.has_value());
     EXPECT_EQ(found_again.value().index(), below_view.index());

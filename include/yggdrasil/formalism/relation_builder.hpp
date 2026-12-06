@@ -27,6 +27,7 @@
 #include <urd/elements/children.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/slots/slots.hpp>
 #include <urd/repr/values/sorted_block_set.hpp>
 #include <urd/store.hpp>
@@ -183,7 +184,7 @@ private:
     /// Gives it these columns, interned into `repository` (which checks them: prepare_for_insert).
     void assign_columns(C& repository, std::span<const ygg::ColumnLayout> layouts)
     {
-        auto record = urd::data<ygg::Columns>(urd::flat_vector<ygg::ColumnLayout>(layouts.begin(), layouts.end()));
+        auto record = urd::data<ygg::Columns>(urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>(layouts.begin(), layouts.end()));
         layout = repository.insert(record).first.index();
     }
 };

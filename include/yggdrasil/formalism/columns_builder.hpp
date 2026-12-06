@@ -9,6 +9,8 @@
 #include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/sequence.hpp>
+#include <urd/store.hpp>
 
 namespace urd
 {
@@ -17,7 +19,7 @@ template<typename C>
 struct builder<ygg::Columns, C>
 {
     urd::key<ygg::Columns> index;
-    std::vector<ygg::ColumnLayout> values;
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::contiguous> values;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"values", &builder::values>> {}; }
 };

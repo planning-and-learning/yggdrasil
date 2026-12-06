@@ -40,7 +40,7 @@ struct urd::copying<ygg::Relation<F>>
         record->pool = urd::visit_view(relation.pool(), copied);
         auto columns = storage.template scratch<ygg::Columns>();  // its labels and types, in whatever form it holds them
         const auto layouts = relation.columns();
-        columns->values.set(layouts.begin(), layouts.end());
+        columns->values.assign(layouts.begin(), layouts.end());
         record->layout = to.insert(*columns).first.index();
         for (const auto row : relation.rows())
             record->rows.push_back(urd::visit_view(row, copied));

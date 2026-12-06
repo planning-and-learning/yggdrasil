@@ -21,6 +21,7 @@
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/flat_containers.hpp>
 #include <urd/elements/view.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/sequences/sequence.hpp>
 #include <urd/store.hpp>
 #include <utility>
@@ -180,7 +181,7 @@ public:
 /// A row's values are children where its relation's column type is an object and its context resolves objects, plain
 /// values otherwise (urd::element_children): urd's builders read a row through them, so that urd::copy copies a row's
 /// objects as children into a repository that does not see them, and keeps every other value as it is.
-template<typename F, urd::flat_vector<ygg::Value> urd::data<ygg::Row<F>>::* Member>
+template<typename F, urd::Store<urd::sequence<ygg::Value>, urd::flat> urd::data<ygg::Row<F>>::* Member>
 struct urd::element_children<Member>
 {
     using child_type = urd::index<ygg::formalism::Object>;

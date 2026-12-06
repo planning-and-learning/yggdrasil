@@ -8,6 +8,8 @@
 #include "yggdrasil/formalism/declarations.hpp"
 
 #include <urd/elements/flat_containers.hpp>
+#include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/store.hpp>
 #include <utility>
 
 namespace urd
@@ -17,11 +19,11 @@ template<>
 struct data<ygg::Columns>
 {
     urd::key<ygg::Columns> index;
-    urd::flat_vector<ygg::ColumnLayout> values;
+    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> values;
 
     data() = default;
 
-    explicit data(urd::flat_vector<ygg::ColumnLayout> values_) : index(), values(std::move(values_)) {}
+    explicit data(urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> values_) : index(), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
