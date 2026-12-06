@@ -499,9 +499,10 @@ public:
     /// this kind, or a child of another repository not interned there, throws std::invalid_argument. `hints` go to each child whose part interns builders
     /// itself (insert_built), where that part's store takes them (a state's storages take its parent and its changes, say); the others are interned as they
     /// are. One template over the builder's constness: a builder read (a view's, const) is interned as it is, nothing given back.
-    /// Defined out of class (below), so that a library can instantiate it once per builder type and its other sources
-    /// declare those instantiations extern (YGG_FORMALISM_BUILT_INSERTS): interning a builder instantiates the interning
-    /// of every child type it can hold, at any depth (brokkr's template rule T1).
+    /// Defined in keyed_impl.hpp, which only the sources that instantiate a library's repositories include: a library
+    /// instantiates it there once per builder type (YGG_FORMALISM_INTERNING, keyed_instantiations.hpp), and its other
+    /// sources call those, as interning a builder instantiates the interning of every child type it can hold, at any
+    /// depth (brokkr's template rules T1, T2). So are find and the insert and find of a view.
     template<AnyBuilder B, IsBuilderStorage Storage, typename... Hints>
         requires InternsBuilder<Derived, built_kind_t<B>, built_context_t<B>, Storage>
     std::pair<urd::index_view<built_kind_t<B>, Owner<built_kind_t<B>>, key_t<built_kind_t<B>>>, bool> insert(B& built, Storage& storage, const Hints&... hints);
@@ -514,14 +515,7 @@ public:
     /// atoms, say; detail::find_child).
     template<AnyBuilder B, IsBuilderStorage Storage, typename... Hints>
         requires LooksUpBuilder<Derived, built_kind_t<B>, built_context_t<B>, Storage>
-    std::optional<urd::index_view<built_kind_t<B>, Owner<built_kind_t<B>>, key_t<built_kind_t<B>>>> find(B& built, Storage& storage, const Hints&... hints)
-    {
-        using T = built_kind_t<B>;
-        if constexpr (std::same_as<built_context_t<B>, Derived>)
-            return std::optional<urd::index_view<T, Owner<T>, key_t<T>>>(detail::find_child(static_cast<Derived&>(*this), storage, built, hints...));
-        else
-            return part_of<key_t<T>, true>(self()).find(built, storage, hints...);
-    }
+    std::optional<urd::index_view<built_kind_t<B>, Owner<built_kind_t<B>>, key_t<built_kind_t<B>>>> find(B& built, Storage& storage, const Hints&... hints);
 
     /// Interns a builder through the part that holds its kind, where that part's store interns builders itself
     /// (HeldPart::insert_built), with the hints it takes: what insert(builder, storage) gives.
@@ -545,7 +539,7 @@ public:
     { part_of<urd::key<Ks...>, false>(self()).unpack_built(key, built); }
 
     /// Interns a view of a record of its kinds as it reads it (what a child resolves to): an interned one is checked
-    /// to be its own, a builder's is interned as that builder. Defined out of class (below), as insert(builder, storage).
+    /// to be its own, a builder's is interned as that builder. Defined in keyed_impl.hpp, as insert(builder, storage).
     template<ViewThrough<Derived> V, IsBuilderStorage Storage>
     std::pair<urd::index_view<typename urd::view_kind<V>::type, Owner<typename urd::view_kind<V>::type>, key_t<typename urd::view_kind<V>::type>>, bool>
     insert(const V& view, Storage& storage);
@@ -553,8 +547,7 @@ public:
     /// Finds the record a view reads, inserting nothing, likewise.
     template<ViewThrough<Derived> V, IsBuilderStorage Storage>
     std::optional<urd::index_view<typename urd::view_kind<V>::type, Owner<typename urd::view_kind<V>::type>, key_t<typename urd::view_kind<V>::type>>>
-    find(const V& view, Storage& storage)
-    { return detail::find_view(static_cast<Derived&>(*this), storage, view); }
+    find(const V& view, Storage& storage);
 
     /// Stores a record where no layer holds it, through the one part that holds its kind and is written into (chosen at
     /// compile time, as for reading: one of its own stores, or a repository it nests non-const, at any depth), prepared
@@ -583,27 +576,6 @@ private:
     [[nodiscard]] static typename detail::key_part<Derived, K, Writable>::type part_of(R& repository)
     { return std::get<part_holding<key_parts<Derived, Writable>, K, Writable>()>(std::tuple_cat(repository.own_parts(), nested_parts<Writable>(repository))); }
 };
-
-template<typename Derived>
-template<ViewThrough<Derived> V, IsBuilderStorage Storage>
-std::pair<urd::index_view<typename urd::view_kind<V>::type,
-                          typename KeyedRepository<Derived>::template Owner<typename urd::view_kind<V>::type>,
-                          key_t<typename urd::view_kind<V>::type>>,
-          bool>
-KeyedRepository<Derived>::insert(const V& view, Storage& storage)
-{ return detail::insert_view(static_cast<Derived&>(*this), storage, view); }
-
-template<typename Derived>
-template<AnyBuilder B, IsBuilderStorage Storage, typename... Hints>
-    requires InternsBuilder<Derived, built_kind_t<B>, built_context_t<B>, Storage>
-std::pair<urd::index_view<built_kind_t<B>, typename KeyedRepository<Derived>::template Owner<built_kind_t<B>>, key_t<built_kind_t<B>>>, bool>
-KeyedRepository<Derived>::insert(B& built, Storage& storage, const Hints&... hints)
-{
-    if constexpr (std::same_as<built_context_t<B>, Derived>)
-        return detail::insert_child(static_cast<Derived&>(*this), storage, built, hints...);
-    else
-        return part_of<key_t<built_kind_t<B>>, true>(self()).insert(built, storage, hints...);
-}
 
 }  // namespace ygg::formalism
 

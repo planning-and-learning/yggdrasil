@@ -4,29 +4,24 @@
 #ifndef YGG_FORMALISM_DECLARATIONS_HPP_
 #define YGG_FORMALISM_DECLARATIONS_HPP_
 
-#include "yggdrasil/formalism/values.hpp"
-
-#include <atomic>
 #include <boost/mp11.hpp>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <ranges>
 #include <string_view>
-#include <tuple>
 #include <type_traits>
-#include <urd/elements/pack.hpp>
-#include <urd/elements/canonical.hpp>
 #include <urd/elements/concepts.hpp>
-#include <urd/elements/data.hpp>
-#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/index.hpp>
-#include <urd/repr/sequences/flat_sequence.hpp>
-#include <urd/store.hpp>
-#include <urd/tags.hpp>
+#include <urd/store_decl.hpp>
 
 namespace ygg
 {
+/// A column's value as the unsigned bits its row stores (urd rows know no types): an unsigned integer, a bool or an
+/// object index as is, a signed integer as its two's complement in its own width, a float as its bits (NaN and -0.0
+/// normalized). What rows are read, hashed, compared and built as, one per column, whatever the column's type.
+using Value = std::uint64_t;
+
 /// The relation model (records in relation_data.hpp): a relation of family F is its pool (an index<F>: the layer's pool
 /// of F's rows that holds its rows), its Columns (its labels with the pool's types, interned by the layer) and its
 /// rows (their sorted ids there). A Schema is a list of column types, e.g. (object, object), interned once in the
@@ -147,13 +142,6 @@ template<typename F, std::ranges::forward_range Ids, typename C>
 RowsView<F, Ids, C> rows_view(urd::index<F> relation, const Ids& ids, const C& context)
 { return { ids, { relation, &context } }; }
 
-/// The next number of a context of views (a repository layer, a relation builder): drawn once per context, process-wide,
-/// never reused.
-[[nodiscard]] inline std::size_t next_layer() noexcept
-{
-    static constinit std::atomic<std::size_t> next { 0 };
-    return next.fetch_add(1, std::memory_order_relaxed);
-}
 }  // namespace ygg
 
 namespace ygg::formalism

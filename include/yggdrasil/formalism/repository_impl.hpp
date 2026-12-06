@@ -11,6 +11,7 @@
 #include "yggdrasil/core/family.hpp"
 #include "yggdrasil/formalism/canonicalization.hpp"
 #include "yggdrasil/formalism/keyed_impl.hpp"
+#include "yggdrasil/formalism/layer.hpp"
 #include "yggdrasil/formalism/relation_builder.hpp"
 #include "yggdrasil/formalism/relation_repository.hpp"
 #include "yggdrasil/formalism/repository.hpp"

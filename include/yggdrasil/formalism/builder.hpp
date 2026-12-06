@@ -4,6 +4,7 @@
 #ifndef YGG_FORMALISM_BUILDER_HPP_
 #define YGG_FORMALISM_BUILDER_HPP_
 
+#include "yggdrasil/formalism/builder_decl.hpp"
 #include "yggdrasil/formalism/declarations.hpp"
 
 #include <boost/mp11.hpp>
@@ -81,13 +82,6 @@ private:
     std::unique_ptr<Impl> m_impl;
 };
 
-/// The builder types of a storage, as a list: a library derives a class of its own from one (NamesList), so that the
-/// names of everything that takes its storage spell that class's name instead of every one of its types.
-template<typename... Ts>
-struct Builders
-{
-    using List = Builders;
-};
 
 namespace detail
 {

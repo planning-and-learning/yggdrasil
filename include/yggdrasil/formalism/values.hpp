@@ -4,6 +4,8 @@
 #ifndef YGG_FORMALISM_VALUES_HPP_
 #define YGG_FORMALISM_VALUES_HPP_
 
+#include "yggdrasil/formalism/declarations.hpp"
+
 #include <array>
 #include <bit>
 #include <boost/integer.hpp>
@@ -21,11 +23,6 @@
 #include <urd/elements/view.hpp>
 #include <utility>
 #include <variant>
-
-namespace ygg::formalism
-{
-struct Object;
-}  // namespace ygg::formalism
 
 namespace ygg
 {
@@ -55,10 +52,6 @@ inline constexpr TypeId type_id = static_cast<TypeId>(boost::mp11::mp_find<Colum
 template<ColumnValueType T>
 inline constexpr std::uint8_t whole_bits = std::same_as<T, bool> ? 1 : sizeof(T) * CHAR_BIT;
 
-/// A column's value as the unsigned bits its row stores (urd rows know no types): an unsigned integer, a bool or an
-/// object index as is, a signed integer as its two's complement in its own width, a float as its bits (NaN and -0.0
-/// normalized). What rows are read, hashed, compared and built as, one per column, whatever the column's type.
-using Value = std::uint64_t;
 
 /// The values of a row as its views read them, whatever the layout it is stored in (bit-packed, contiguous, a trie): a
 /// sized input range of Values. Random access, where the layout has it, makes a column's read O(1).

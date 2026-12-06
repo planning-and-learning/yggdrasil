@@ -4,15 +4,18 @@
 #ifndef YGG_FORMALISM_KEYED_IMPL_HPP_
 #define YGG_FORMALISM_KEYED_IMPL_HPP_
 
-// The definitions of a held part's find and insert (keyed.hpp; its key reads: keyed_read_impl.hpp): included only by
+// The definitions of a held part's find and insert (keyed.hpp; its key reads: keyed_read_impl.hpp), and of a keyed
+// repository's interning of a builder or a view (KeyedRepository's insert and find of one): included only by
 // the sources that instantiate a library's repositories (repository_impl.hpp, symbol_context_impl.hpp), so that a
 // find or insert runs the prepare_for_insert of its domain that those sources see, and no other source instantiates it with
 // another (template rules T2, T11).
 
+#include "yggdrasil/formalism/interning_impl.hpp"
 #include "yggdrasil/formalism/keyed_read_impl.hpp"
 
 #include <cassert>
 #include <cstddef>
+#include <optional>
 #include <type_traits>
 #include <urd/elements/keyed.hpp>
 #include <urd/memory.hpp>
@@ -107,6 +110,50 @@ template<typename O, std::size_t P>
 template<typename... Ks>
 bool HeldPart<O, P>::owns(urd::key<Ks...> key) const
 { return urd::owns_key(*m_store, key); }
+
+/// KeyedRepository's interning of a builder or a view (keyed.hpp), child by child (interning_impl.hpp).
+template<typename Derived>
+template<ViewThrough<Derived> V, IsBuilderStorage Storage>
+std::pair<urd::index_view<typename urd::view_kind<V>::type,
+                          typename KeyedRepository<Derived>::template Owner<typename urd::view_kind<V>::type>,
+                          key_t<typename urd::view_kind<V>::type>>,
+          bool>
+KeyedRepository<Derived>::insert(const V& view, Storage& storage)
+{ return detail::insert_view(static_cast<Derived&>(*this), storage, view); }
+
+template<typename Derived>
+template<AnyBuilder B, IsBuilderStorage Storage, typename... Hints>
+    requires InternsBuilder<Derived, built_kind_t<B>, built_context_t<B>, Storage>
+std::pair<urd::index_view<built_kind_t<B>, typename KeyedRepository<Derived>::template Owner<built_kind_t<B>>, key_t<built_kind_t<B>>>, bool>
+KeyedRepository<Derived>::insert(B& built, Storage& storage, const Hints&... hints)
+{
+    if constexpr (std::same_as<built_context_t<B>, Derived>)
+        return detail::insert_child(static_cast<Derived&>(*this), storage, built, hints...);
+    else
+        return part_of<key_t<built_kind_t<B>>, true>(self()).insert(built, storage, hints...);
+}
+
+
+template<typename Derived>
+template<AnyBuilder B, IsBuilderStorage Storage, typename... Hints>
+    requires LooksUpBuilder<Derived, built_kind_t<B>, built_context_t<B>, Storage>
+std::optional<urd::index_view<built_kind_t<B>, typename KeyedRepository<Derived>::template Owner<built_kind_t<B>>, key_t<built_kind_t<B>>>>
+KeyedRepository<Derived>::find(B& built, Storage& storage, const Hints&... hints)
+{
+    using T = built_kind_t<B>;
+    if constexpr (std::same_as<built_context_t<B>, Derived>)
+        return std::optional<urd::index_view<T, Owner<T>, key_t<T>>>(detail::find_child(static_cast<Derived&>(*this), storage, built, hints...));
+    else
+        return part_of<key_t<T>, true>(self()).find(built, storage, hints...);
+}
+
+template<typename Derived>
+template<ViewThrough<Derived> V, IsBuilderStorage Storage>
+std::optional<urd::index_view<typename urd::view_kind<V>::type,
+                              typename KeyedRepository<Derived>::template Owner<typename urd::view_kind<V>::type>,
+                              key_t<typename urd::view_kind<V>::type>>>
+KeyedRepository<Derived>::find(const V& view, Storage& storage)
+{ return detail::find_view(static_cast<Derived&>(*this), storage, view); }
 
 }  // namespace ygg::formalism
 
