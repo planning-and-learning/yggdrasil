@@ -30,6 +30,7 @@ namespace ygg
 /// The types of a relation's columns, the only list of them: a column's value is one of its alternatives. An object
 /// column's value is an object index.
 using ColumnValue = std::variant<std::uint32_t, std::uint64_t, std::int32_t, std::int64_t, float, double, bool, urd::index<formalism::Object>>;
+static_assert(boost::mp11::mp_is_set<ColumnValue>::value, "ygg::ColumnValue: each alternative once");
 
 /// A column's type: the index of its alternative in ColumnValue.
 enum class TypeId : std::uint8_t
@@ -41,7 +42,7 @@ constexpr std::uint8_t format_as(TypeId id) noexcept { return static_cast<std::u
 
 /// An alternative of ColumnValue.
 template<typename T>
-concept ColumnValueType = boost::mp11::mp_contains<ColumnValue, T>::value;
+concept ColumnValueType = boost::mp11::mp_set_contains<ColumnValue, T>::value;
 
 /// The column type of values of T: the index of its alternative in ColumnValue.
 template<typename T>

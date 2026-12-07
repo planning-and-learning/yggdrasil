@@ -80,9 +80,10 @@ class Nests;
 template<typename Derived, typename... Rs>
 class Nests<Derived, Nested<Rs...>> : private detail::NestedMember<Rs>...
 {
-    static_assert(boost::mp11::mp_is_set<boost::mp11::mp_list<std::remove_const_t<Rs>...>>::value, "ygg::formalism::Nests: each repository once");
-
     using List = boost::mp11::mp_list<Rs...>;
+    /// The nested repositories' types without const, as callers name them.
+    using Plain = boost::mp11::mp_list<std::remove_const_t<Rs>...>;
+    static_assert(boost::mp11::mp_is_set<Plain>::value, "ygg::formalism::Nests: each repository once");
 
     template<typename R>
     [[nodiscard]] R& member() const noexcept
@@ -97,17 +98,17 @@ public:
 
     /// R as it is nested: R, or `const R` where it is nested read only.
     template<typename R>
-    using held_t = std::conditional_t<boost::mp11::mp_contains<List, R>::value, R, const R>;
+    using held_t = std::conditional_t<boost::mp11::mp_set_contains<List, R>::value, R, const R>;
 
     /// The directly nested repository of type R (read only where nested as `const R`).
     template<typename R>
-        requires boost::mp11::mp_contains<List, R>::value || boost::mp11::mp_contains<List, const R>::value
+        requires boost::mp11::mp_set_contains<Plain, R>::value
     [[nodiscard]] held_t<R>& get() const noexcept
     { return member<held_t<R>>(); }
 
     /// The shared pointer to the directly nested repository of type R.
     template<typename R>
-        requires boost::mp11::mp_contains<List, R>::value || boost::mp11::mp_contains<List, const R>::value
+        requires boost::mp11::mp_set_contains<Plain, R>::value
     [[nodiscard]] const std::shared_ptr<held_t<R>>& pointer() const noexcept
     { return static_cast<const detail::NestedMember<held_t<R>>&>(*this).repository; }
 };
