@@ -39,6 +39,8 @@ class BasicBuilderStorage<C, boost::mp11::mp_list<Ts...>>
 public:
     /// The context the builders' children are read through: the repository they are interned into.
     using Context = C;
+    static_assert(boost::mp11::mp_is_set<boost::mp11::mp_list<Ts...>>::value,
+                  "ygg::formalism::BasicBuilderStorage: each kind once (membership is a set lookup: mp_set_contains)");
     using Types = boost::mp11::mp_list<Ts...>;
     /// The storage whose members a library instantiates (builder_instantiations.hpp): this one.
     using Base = BasicBuilderStorage;
@@ -57,14 +59,14 @@ public:
     /// storage checks out builders as urd names it (urd::ChecksOutBuilders), so a child is filled with one of its kind
     /// by urd::builder_of(child, storage).
     template<typename T>
-        requires(boost::mp11::mp_contains<boost::mp11::mp_list<Ts...>, T>::value)
+        requires(boost::mp11::mp_set_contains<boost::mp11::mp_list<Ts...>, T>::value)
     [[nodiscard]] urd::handle<PooledBuilder<T, C>> checkout()
     { return do_checkout<T>(); }
 
     /// A pooled record of T, emptied field by field (urd::clear_fields), its buffers kept: what a builder is interned
     /// through.
     template<typename T>
-        requires(boost::mp11::mp_contains<boost::mp11::mp_list<Ts...>, T>::value && urd::RecordFields<T>)
+        requires(boost::mp11::mp_set_contains<boost::mp11::mp_list<Ts...>, T>::value && urd::RecordFields<T>)
     [[nodiscard]] urd::handle<urd::data<T>> scratch()
     { return do_scratch<T>(); }
 
@@ -115,7 +117,7 @@ concept IsBuilderStorage = is_builder_storage<S>;
 
 /// Whether a builder storage pools T.
 template<typename Storage, typename T>
-concept Pools = boost::mp11::mp_contains<typename Storage::Types, T>::value;
+concept Pools = boost::mp11::mp_set_contains<typename Storage::Types, T>::value;
 
 template<typename T, typename Storage>
     requires Pools<Storage, T>

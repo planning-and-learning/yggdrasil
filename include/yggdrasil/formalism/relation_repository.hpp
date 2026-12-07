@@ -129,6 +129,8 @@ class RelationRepositoryBase
     using Threading = std::conditional_t<ThreadSafe, urd::concurrent, urd::single_threaded>;
 
 public:
+    static_assert(boost::mp11::mp_is_set<boost::mp11::mp_list<Ts...>>::value,
+                  "ygg::formalism::RelationRepository: each row family once (membership is a set lookup: mp_set_contains)");
     using RelationTypes = boost::mp11::mp_list<Ts...>;
     /// The types of the records it holds (get<T>()): the Schemas, its rows' column types.
     using RecordTypes = boost::mp11::mp_list<Schema>;
@@ -222,12 +224,12 @@ public:
     /// The store of T's records, one of RecordTypes (the step a key of a record takes first: urd::SelectsStoreOf): the
     /// layered Store of the Schemas.
     template<typename T>
-        requires boost::mp11::mp_contains<RecordTypes, T>::value
+        requires boost::mp11::mp_set_contains<RecordTypes, T>::value
     [[nodiscard]] const Schemas& get() const noexcept
     { return m_schemas; }
 
     template<typename T>
-        requires boost::mp11::mp_contains<RecordTypes, T>::value
+        requires boost::mp11::mp_set_contains<RecordTypes, T>::value
     [[nodiscard]] Schemas& get() noexcept
     { return m_schemas; }
 

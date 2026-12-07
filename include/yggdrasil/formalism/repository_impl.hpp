@@ -41,7 +41,7 @@ struct Repository<SymbolRepo, RelationRepo>::Impl
 {
     /// A pool key's records stay across clear(), and so do their pools.
     template<typename T>
-    using KeysPools = boost::mp11::mp_contains<RelationTypes, T>;
+    using KeysPools = boost::mp11::mp_set_contains<RelationTypes, T>;
 
     /// The stores of what the repository holds (declarations.hpp, Symbols and Relations).
     using SymbolStore = typename detail::symbol_repository_traits<SymbolRepo>::Store;

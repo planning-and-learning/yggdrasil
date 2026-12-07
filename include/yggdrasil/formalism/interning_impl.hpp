@@ -11,6 +11,7 @@
 
 #include "yggdrasil/formalism/interning.hpp"
 
+#include <concepts>
 #include <optional>
 #include <stdexcept>
 #include <type_traits>
@@ -59,6 +60,16 @@ bool is_missing(const R& result) noexcept
 template<typename Form>
 concept WritableBuilder = urd::Builder<std::remove_const_t<Form>> && !std::is_const_v<Form>;
 
+/// Whether repository C interns its builders of Form's kind through an entry point, a function compiled once, in the
+/// source that instantiates that kind's interning: interning_entry(repository, builder, storage), its record's key and
+/// whether it was new (keyed_instantiations.hpp: YGG_FORMALISM_INTERNING_ENTRIES declares them,
+/// YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS defines them), found by argument-dependent lookup. A source that interns a
+/// builder then compiles its own kind's interning, not that of every kind below it.
+template<typename C, typename Form, typename Storage>
+concept InternsThroughEntry = WritableBuilder<Form> && OwnBuilder<Form, C> && requires(C& repository, Form& form, Storage& storage) {
+    { interning_entry(repository, form, storage) } -> std::same_as<std::pair<key_t<urd::kind_of_t<Form>>, bool>>;
+};
+
 /// A builder given back what its insert gave (the view of its record, and whether it was new): its record's key
 /// (urd::build_key_from); where the record was stored already, also what of it a lookup does not write
 /// (urd::build_found_from: a state's derived atoms, say).
@@ -93,7 +104,8 @@ void give_back_found(const std::optional<V>& found, B& built)
 /// scratch record of `storage`, prepared and inserted (under the parts of its key it holds); a builder of a kind a
 /// repository nested in this one holds, there, through this one. A record or builder no repository reached through
 /// this one holds throws std::invalid_argument. A builder written into (WritableBuilder: the one interned and its built
-/// children, at any depth, own and nested alike) is given back its record (give_back_inserted).
+/// children, at any depth, own and nested alike) is given back its record (give_back_inserted). A built child of a kind
+/// interned through an entry point (InternsThroughEntry), without hints, is interned there.
 template<typename C, IsBuilderStorage Storage, typename Form, typename... Hints>
 auto insert_child(C& repository, Storage& storage, Form& form, const Hints&... hints)
 {
@@ -112,10 +124,15 @@ auto insert_child(C& repository, Storage& storage, Form& form, const Hints&... h
         else if constexpr (HoldsScratch<Storage, F> && InsertsRecord<C, urd::kind_of_t<F>>)
         {
             auto scratch = storage.template scratch<urd::kind_of_t<F>>();
-            const auto inserted =
-                urd::insert(form,
-                            *scratch,
-                            [&repository, &storage, &hints...](auto& child) { return detail::insert_child(repository, storage, child, hints...); });
+            const auto inserted = urd::insert(form,
+                                              *scratch,
+                                              [&repository, &storage, &hints...]<typename Child>(Child& child)
+                                              {
+                                                  if constexpr (sizeof...(Hints) == 0 && InternsThroughEntry<C, Child, Storage>)
+                                                      return interning_entry(repository, child, storage).first;
+                                                  else
+                                                      return detail::insert_child(repository, storage, child, hints...);
+                                              });
             if constexpr (WritableBuilder<Form>)
                 detail::give_back_inserted(inserted, form);
             return inserted;

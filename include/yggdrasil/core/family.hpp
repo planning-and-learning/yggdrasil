@@ -79,12 +79,12 @@ public:
 
     /// The member for T, which must be one of Ts.
     template<typename T>
-        requires boost::mp11::mp_contains<boost::mp11::mp_list<Ts...>, T>::value
+        requires boost::mp11::mp_set_contains<boost::mp11::mp_list<Ts...>, T>::value
     [[nodiscard]] F<T>& get() noexcept
     { return static_cast<detail::FamilyMember<T, F<T>>&>(*this).member; }
 
     template<typename T>
-        requires boost::mp11::mp_contains<boost::mp11::mp_list<Ts...>, T>::value
+        requires boost::mp11::mp_set_contains<boost::mp11::mp_list<Ts...>, T>::value
     [[nodiscard]] const F<T>& get() const noexcept
     { return static_cast<const detail::FamilyMember<T, F<T>>&>(*this).member; }
 

@@ -37,6 +37,8 @@ class SymbolContext<Derived, boost::mp11::mp_list<Ts...>, ThreadSafe> : public K
 {
 public:
     static constexpr bool thread_safe = ThreadSafe;
+    static_assert(boost::mp11::mp_is_set<boost::mp11::mp_list<Ts...>>::value,
+                  "ygg::formalism::SymbolContext: each symbol kind once (membership is a set lookup: mp_set_contains)");
     using SymbolTypes = boost::mp11::mp_list<Ts...>;
     /// The keys it resolves itself (operator[]): its symbols' indices.
     using KeyTypes = boost::mp11::mp_list<urd::index<Ts>...>;

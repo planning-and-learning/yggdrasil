@@ -34,7 +34,7 @@ class Buffers
 public:
     /// A buffer of T, one of Bs, from its pool: empty, its capacity kept.
     template<typename T>
-        requires boost::mp11::mp_contains<boost::mp11::mp_list<Bs...>, T>::value
+        requires boost::mp11::mp_set_contains<boost::mp11::mp_list<Bs...>, T>::value
     [[nodiscard]] urd::handle<T> draw()
     {
         auto drawn = m_pools.template get<T>().make_handle();

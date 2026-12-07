@@ -214,6 +214,8 @@ struct symbol_repository_traits;
 template<bool ThreadSafe, typename... Ts>
 struct symbol_traits
 {
+    static_assert(boost::mp11::mp_is_set<boost::mp11::mp_list<Ts...>>::value,
+                  "ygg::formalism: each symbol kind once (membership is a set lookup: mp_set_contains)");
     using SymbolTypes = boost::mp11::mp_list<Ts...>;
     /// The keys it resolves (repository[key]): each symbol's index.
     using KeyTypes = boost::mp11::mp_list<urd::index<Ts>...>;
@@ -249,6 +251,8 @@ struct relation_repository_traits<Held> : relation_repository_traits<typename He
 template<bool ThreadSafe, template<typename...> typename Held, typename... Ts>
 struct relation_traits
 {
+    static_assert(boost::mp11::mp_is_set<boost::mp11::mp_list<Ts...>>::value,
+                  "ygg::formalism: each row family once (membership is a set lookup: mp_set_contains)");
     using RelationTypes = boost::mp11::mp_list<Ts...>;
     /// The keys it resolves (repository[key]): a Schema's index, and each family's rows' keys.
     using KeyTypes = boost::mp11::mp_list<urd::index<Schema>, urd::key<Ts, Row<Ts>>...>;
@@ -270,11 +274,11 @@ struct relation_repository_traits<ConcurrentRelations<Ts...>> : relation_traits<
 
 /// Whether a repository's symbol inventory contains T.
 template<typename Repository, typename T>
-concept SupportsSymbol = boost::mp11::mp_contains<typename std::remove_cvref_t<Repository>::SymbolTypes, T>::value;
+concept SupportsSymbol = boost::mp11::mp_set_contains<typename std::remove_cvref_t<Repository>::SymbolTypes, T>::value;
 
 /// Whether a repository has pools of family F's rows.
 template<typename Repository, typename F>
-concept HasRows = boost::mp11::mp_contains<typename std::remove_cvref_t<Repository>::RelationTypes, F>::value;
+concept HasRows = boost::mp11::mp_set_contains<typename std::remove_cvref_t<Repository>::RelationTypes, F>::value;
 
 /// Whether a repository names the keys it resolves (KeyTypes: repository[key] is the record of the key's last tag).
 template<typename R>
@@ -282,7 +286,7 @@ concept DeclaresKeys = requires { typename std::remove_cvref_t<R>::KeyTypes; };
 
 /// Whether a repository resolves keys of type K itself (repository[key]: one of its KeyTypes).
 template<typename R, typename K>
-concept HoldsKey = DeclaresKeys<R> && boost::mp11::mp_contains<typename std::remove_cvref_t<R>::KeyTypes, K>::value;
+concept HoldsKey = DeclaresKeys<R> && boost::mp11::mp_set_contains<typename std::remove_cvref_t<R>::KeyTypes, K>::value;
 
 /// Whether a repository holds records of T itself: it resolves their key (HoldsKey of key_t<T>), whatever their kind (a
 /// symbol, a Schema, a row).

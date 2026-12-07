@@ -16,6 +16,10 @@
 // caller uses
 // (YGG_FORMALISM_FINDING_OF, YGG_FORMALISM_VIEW_INTERNING_OF, YGG_FORMALISM_VIEW_FINDING_OF): each form instantiates the interning of every child type
 // below it once more, so a library instantiates only the forms it calls (a missing one is a link error naming it).
+// A library that splits a repository's interning over sources declares an entry point per builder type there
+// (YGG_FORMALISM_INTERNING_ENTRIES) and defines each where its type's interning is instantiated
+// (YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS): a source then compiles its own types' interning, not that of every type
+// below them once more (rule T21).
 
 #include "yggdrasil/formalism/keyed.hpp"
 
@@ -60,6 +64,43 @@ using OwnedView = urd::index_view<T, typename Repo::template Owner<T>, key_t<T>>
 /// YGG_FORMALISM_INTERNING_IN into one it nests, whose builders a builder of Builder::Context holds.
 #define YGG_FORMALISM_INTERNING_IN(PREFIX, Repo, Builder, First, Last) BOOST_PP_REPEAT_FROM_TO(First, Last, YGG_FORMALISM_INTERNING_AT, (PREFIX, Repo, Builder))
 #define YGG_FORMALISM_INTERNING(PREFIX, Builder, First, Last) YGG_FORMALISM_INTERNING_IN(PREFIX, Builder::Context, Builder, First, Last)
+
+#define YGG_FORMALISM_INTERNING_ENTRY_AT(z, I, ARGS)                                                                                      \
+    std::pair<::ygg::formalism::key_t<::ygg::formalism::detail::InternedType<BOOST_PP_TUPLE_ELEM(2, 1, ARGS), I>>, bool> interning_entry( \
+        BOOST_PP_TUPLE_ELEM(2, 0, ARGS) &,                                                                                                \
+        ::ygg::formalism::detail::InternedBuilder<BOOST_PP_TUPLE_ELEM(2, 0, ARGS), BOOST_PP_TUPLE_ELEM(2, 1, ARGS), I>&,                  \
+        BOOST_PP_TUPLE_ELEM(2, 1, ARGS) &);
+
+#define YGG_FORMALISM_INTERNING_ENTRY_DEFINITION_AT(z, I, ARGS)                                                                           \
+    std::pair<::ygg::formalism::key_t<::ygg::formalism::detail::InternedType<BOOST_PP_TUPLE_ELEM(2, 1, ARGS), I>>, bool> interning_entry( \
+        BOOST_PP_TUPLE_ELEM(2, 0, ARGS) & repository,                                                                                     \
+        ::ygg::formalism::detail::InternedBuilder<BOOST_PP_TUPLE_ELEM(2, 0, ARGS), BOOST_PP_TUPLE_ELEM(2, 1, ARGS), I> & built,           \
+        BOOST_PP_TUPLE_ELEM(2, 1, ARGS) & storage)                                                                                        \
+    {                                                                                                                                     \
+        const auto inserted = ::ygg::formalism::detail::insert_child(repository, storage, built);                                         \
+        return { urd::inserted_index(inserted.first), inserted.second };                                                                  \
+    }
+
+/// The entry points interning a builder of each of builder storage Builder's types First to Last into repository Repo
+/// goes through, with Builder's scratch records and no hints (interning_impl.hpp, InternsThroughEntry): declared by
+/// YGG_FORMALISM_INTERNING_ENTRIES in every source that instantiates the repository's interning (from a header of the
+/// library's, before its explicit instantiations), defined by YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS once, in the
+/// source that instantiates those types' interning (YGG_FORMALISM_INTERNING). A source interning a builder then compiles
+/// the interning of its own types and calls its children's entry points, instead of compiling the interning of every
+/// type below it once more. Plain functions, not templates: declaring one completes no type, so a source declares every
+/// type's at almost no cost. The _IN forms take the repository; the others Builder::Context.
+#define YGG_FORMALISM_INTERNING_ENTRIES_IN(Repo, Builder, First, Last)                      \
+    namespace ygg::formalism                                                                \
+    {                                                                                       \
+    BOOST_PP_REPEAT_FROM_TO(First, Last, YGG_FORMALISM_INTERNING_ENTRY_AT, (Repo, Builder)) \
+    }
+#define YGG_FORMALISM_INTERNING_ENTRIES(Builder, First, Last) YGG_FORMALISM_INTERNING_ENTRIES_IN(Builder::Context, Builder, First, Last)
+#define YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS_IN(Repo, Builder, First, Last)                       \
+    namespace ygg::formalism                                                                           \
+    {                                                                                                  \
+    BOOST_PP_REPEAT_FROM_TO(First, Last, YGG_FORMALISM_INTERNING_ENTRY_DEFINITION_AT, (Repo, Builder)) \
+    }
+#define YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS(Builder, First, Last) YGG_FORMALISM_INTERNING_ENTRY_DEFINITIONS_IN(Builder::Context, Builder, First, Last)
 
 /// The same for one type (the last argument, which may hold commas), of finding the record a builder of it writes
 /// (find, the builder written into), and of interning (insert) and finding (find) a view of a builder of it.
