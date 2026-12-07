@@ -10,11 +10,11 @@
 #include <boost/mp11.hpp>
 #include <concepts>
 #include <memory>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/builder_pools.hpp>
 #include <urd/elements/children.hpp>
 #include <urd/elements/concepts.hpp>
 #include <urd/elements/data.hpp>
+#include <urd/elements/pack.hpp>
 #include <variant>
 
 namespace ygg::formalism
@@ -68,7 +68,6 @@ public:
     [[nodiscard]] urd::handle<urd::data<T>> scratch()
     { return do_scratch<T>(); }
 
-
 private:
     // What a library instantiates: the constrained members above, unconstrained, which they forward to. Clang names an
     // instantiation's requires-clause in its symbol and g++ does not, so only unconstrained symbols link between code
@@ -81,7 +80,6 @@ private:
 
     std::unique_ptr<Impl> m_impl;
 };
-
 
 namespace detail
 {
@@ -123,7 +121,6 @@ template<typename T, typename Storage>
     requires Pools<Storage, T>
 [[nodiscard]] urd::handle<PooledBuilder<T, typename Storage::Context>> checkout(Storage& storage)
 { return storage.template checkout<T>(); }
-
 
 }  // namespace ygg::formalism
 

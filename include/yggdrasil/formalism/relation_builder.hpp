@@ -23,9 +23,9 @@
 #include <ranges>
 #include <span>
 #include <stdexcept>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/view.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
 #include <urd/repr/slots/slots.hpp>

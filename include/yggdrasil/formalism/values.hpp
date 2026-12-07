@@ -52,7 +52,6 @@ inline constexpr TypeId type_id = static_cast<TypeId>(boost::mp11::mp_find<Colum
 template<ColumnValueType T>
 inline constexpr std::uint8_t whole_bits = std::same_as<T, bool> ? 1 : sizeof(T) * CHAR_BIT;
 
-
 /// The values of a row as its views read them, whatever the layout it is stored in (bit-packed, contiguous, a trie): a
 /// sized input range of Values. Random access, where the layout has it, makes a column's read O(1).
 template<typename R>

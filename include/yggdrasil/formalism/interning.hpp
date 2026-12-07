@@ -18,9 +18,9 @@
 #include <span>
 #include <stdexcept>
 #include <type_traits>
-#include <urd/elements/pack.hpp>
 #include <urd/elements/children.hpp>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/elements/pack.hpp>
 #include <urd/elements/view.hpp>
 #include <utility>
 

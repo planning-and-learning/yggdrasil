@@ -324,7 +324,7 @@ TEST(Nests, ReachesItsNestedRepositoriesByTypeAndByKind)
     static_assert(std::is_const_v<std::remove_reference_t<decltype(fixture.tags->get<Names>())>>);
     EXPECT_EQ(&fixture.items.resolving<urd::index<Tag>>(), fixture.tags.get());
     EXPECT_EQ(&fixture.items.resolving<urd::index<Name>>(), fixture.names.get());
-    EXPECT_EQ(fixture.items.get_ptr<Tags>(), fixture.tags);
+    EXPECT_EQ(fixture.items.pointer<Tags>(), fixture.tags);
 }
 
 // Seeing is a query of layers alone: a repository sees itself, not another over the same nested ones.
@@ -352,6 +352,7 @@ TEST(Nests, CopiesNoRecordOfANestedKind)
     const auto other_view = elsewhere.insert(tag).first;
     EXPECT_THROW((void) urd::copy(other_view, fixture.items, unused_storage), std::invalid_argument);
 }
+
 // A child of a kind a nested repository holds is built in the repository owning it, as its view is read there: an
 // item's tag in Tags, a tag's name in Names (urd::child_context); a builder storage of Items pools each so.
 static_assert(std::same_as<urd::child<Tag, Items>, urd::basic_child<Tag, Tags>>);
@@ -366,7 +367,7 @@ template<typename C>
 struct urd::builder<Name, C>
 {
     urd::key<Name> index;
-    int value;
+    int value {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
 };

@@ -108,7 +108,7 @@ public:
     /// The shared pointer to the directly nested repository of type R.
     template<typename R>
         requires boost::mp11::mp_contains<List, R>::value || boost::mp11::mp_contains<List, const R>::value
-    [[nodiscard]] const std::shared_ptr<held_t<R>>& get_ptr() const noexcept
+    [[nodiscard]] const std::shared_ptr<held_t<R>>& pointer() const noexcept
     { return static_cast<const detail::NestedMember<held_t<R>>&>(*this).repository; }
 };
 

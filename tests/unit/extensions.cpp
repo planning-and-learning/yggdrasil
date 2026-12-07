@@ -36,15 +36,15 @@ TEST(YggdrasilTests, CommonAdaptersUmbrellaHeaderExposesPublicSurfaces)
 
 TEST(YggdrasilTests, CommonExecutionContextExposesThreadLimit)
 {
-    const auto max_num_threads = ygg::ExecutionContext::get_max_num_threads();
+    const auto max_num_threads = ygg::ExecutionContext::max_num_threads();
 
     EXPECT_GE(max_num_threads, 1);
-    EXPECT_EQ(ygg::ExecutionContext(max_num_threads).get_num_threads(), max_num_threads);
+    EXPECT_EQ(ygg::ExecutionContext(max_num_threads).num_threads(), max_num_threads);
 }
 
 TEST(YggdrasilTests, CommonExecutionContextRejectsInvalidThreadCounts)
 {
-    const auto max_num_threads = ygg::ExecutionContext::get_max_num_threads();
+    const auto max_num_threads = ygg::ExecutionContext::max_num_threads();
 
     EXPECT_THROW(ygg::ExecutionContext(0), std::invalid_argument);
     EXPECT_THROW(ygg::ExecutionContext(max_num_threads + 1), std::invalid_argument);

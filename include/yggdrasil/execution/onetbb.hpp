@@ -24,7 +24,7 @@ struct ExecutionContext
             throw std::invalid_argument("num_threads must be at least 1.");
         }
 
-        const auto available_threads = get_max_num_threads();
+        const auto available_threads = max_num_threads();
 
         if (num_threads > available_threads)
         {
@@ -37,9 +37,9 @@ struct ExecutionContext
 
     static std::shared_ptr<ExecutionContext> create(std::size_t num_threads) { return std::make_shared<ExecutionContext>(num_threads); }
 
-    static std::size_t get_max_num_threads() noexcept { return static_cast<std::size_t>(oneapi::tbb::info::default_concurrency()); }
+    static std::size_t max_num_threads() noexcept { return static_cast<std::size_t>(oneapi::tbb::info::default_concurrency()); }
 
-    [[nodiscard]] std::size_t get_num_threads() const noexcept { return static_cast<std::size_t>(m_arena.max_concurrency()); }
+    [[nodiscard]] std::size_t num_threads() const noexcept { return static_cast<std::size_t>(m_arena.max_concurrency()); }
 
     oneapi::tbb::task_arena& arena() noexcept { return m_arena; }
 

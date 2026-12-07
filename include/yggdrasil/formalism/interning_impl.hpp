@@ -18,9 +18,7 @@
 #include <urd/elements/view.hpp>
 #include <utility>
 
-namespace ygg::formalism
-{
-namespace detail
+namespace ygg::formalism::detail
 {
 /// The forms of a child interning or finding a builder meets: its key (an interned child: an index, or a key of its own
 /// such as a row's, a value); a record not interned yet (urd::Record, writable); a builder (urd::Builder): one of
@@ -217,7 +215,6 @@ std::optional<urd::index_view<T, C, K>> find_view(C& repository, Storage& /*stor
 template<typename C, IsBuilderStorage Storage, urd::View V>
 auto find_view(C& repository, Storage& storage, const V& view)
 { return detail::find_child(repository, storage, urd::record(view)); }
-}  // namespace detail
-}  // namespace ygg::formalism
+}  // namespace ygg::formalism::detail
 
 #endif

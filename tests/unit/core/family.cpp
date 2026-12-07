@@ -12,7 +12,6 @@
 #include "urd/repr/records/arena.hpp"
 #include "urd/repr/records/records.hpp"
 #include "urd/repr/wrappers/layered_pool.hpp"
-#include "urd/store.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -27,6 +26,7 @@ struct Object
 {
     using storage = urd::interned;
 };
+
 struct Predicate
 {
     using storage = urd::interned;

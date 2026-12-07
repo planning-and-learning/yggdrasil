@@ -59,19 +59,21 @@ static urd::index<ygg::Schema> insert_schema(ygg::FreeRelationRepository& reposi
 template<typename H, typename C>
 concept Viewable = requires(const C& context, H handle) { context.view(handle); };
 
-struct RepositoryTypesSerializedElement
-{
-    using storage = urd::interned;
-};
-struct RepositoryTypesBuilderOther
-{
-    using storage = urd::interned;
-};
 /// The context the storage tests' builders name (nothing reads through it).
 struct BuilderContext;
 
 namespace
 {
+struct RepositoryTypesSerializedElement
+{
+    using storage = urd::interned;
+};
+
+struct RepositoryTypesBuilderOther
+{
+    using storage = urd::interned;
+};
+
 struct RepositoryTypesElement
 {
     using storage = urd::interned;
@@ -87,11 +89,12 @@ struct RepositoryTypesPackedRelation
 {
     using storage = urd::interned;
 };
-}
+
 struct RepositoryTypesCheckout
 {
     using storage = urd::interned;
 };
+}
 
 }  // namespace ygg::tests
 
@@ -288,7 +291,7 @@ template<typename C>
 struct builder<ygg::tests::RepositoryTypesElement, C>
 {
     urd::key<ygg::tests::RepositoryTypesElement> index;
-    int value = 0;
+    int value {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
 };
@@ -298,7 +301,7 @@ template<typename C>
 struct builder<ygg::formalism::Object, C>
 {
     urd::key<ygg::formalism::Object> index;
-    ygg::uint_t value = 0;
+    ygg::uint_t value {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
 };
@@ -307,7 +310,7 @@ template<typename C>
 struct builder<ygg::tests::RepositoryTypesRelation, C>
 {
     urd::key<ygg::tests::RepositoryTypesRelation> index;
-    ygg::uint_t value = 0;
+    ygg::uint_t value {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
 };
@@ -315,7 +318,7 @@ struct builder<ygg::tests::RepositoryTypesRelation, C>
 template<typename C>
 struct builder<ygg::tests::RepositoryTypesBuilderOther, C>
 {
-    int value = 0;
+    int value {};
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
 };
@@ -323,7 +326,7 @@ struct builder<ygg::tests::RepositoryTypesBuilderOther, C>
 template<typename C>
 struct builder<ygg::tests::RepositoryTypesCheckout, C>
 {
-    int id = 0;
+    int id {};
     urd::Store<urd::sequence<int>, urd::contiguous> values;
 
     static constexpr auto fields() noexcept { return urd::Fields<urd::field<"id", &builder::id>, urd::field<"values", &builder::values>> {}; }
@@ -471,8 +474,8 @@ TEST(YggdrasilTests, RelationBuilderKeepsTupleOrderAndInterns)
 {
     auto repository = ygg::FreeRelationRepository();
     auto records = ygg::RowRecords<ygg::Schema, ygg::FreeRelationRepository>();
-    const auto columns = std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::TypeId(0) },
-                                      ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::TypeId(0) } };
+    const auto columns =
+        std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::TypeId(0) }, ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::TypeId(0) } };
     auto relation = ygg::FreeRelationBuilder();
     relation.initialize(repository, insert_schema(repository, columns | std::views::transform(&ygg::ColumnLayout::type)), columns);
     const auto row = [](ygg::Value a, ygg::Value b) { return std::array { a, b }; };
@@ -488,8 +491,8 @@ TEST(YggdrasilTests, RelationBuilderKeepsTupleOrderAndInterns)
     EXPECT_FALSE(built.contains(row(7, 1)));
     EXPECT_EQ(built.find(row(2, 1)), std::optional<std::size_t>(2));
 
-    const auto renamed = std::array { ygg::ColumnLayout { urd::index<ygg::Column>(2), ygg::TypeId(0) },
-                                      ygg::ColumnLayout { urd::index<ygg::Column>(3), ygg::TypeId(0) } };
+    const auto renamed =
+        std::array { ygg::ColumnLayout { urd::index<ygg::Column>(2), ygg::TypeId(0) }, ygg::ColumnLayout { urd::index<ygg::Column>(3), ygg::TypeId(0) } };
     relation.rename(repository, renamed);
     EXPECT_EQ(repository.view(relation).columns()[1].label, urd::index<ygg::Column>(3));
 
@@ -535,8 +538,8 @@ TEST(YggdrasilTests, RepositoryInternsAndFindsBuilderAndInternedViews)
 {
     auto repository = ygg::FreeRelationRepository();
     auto storage = ygg::FreeRelationStorage();
-    const auto layouts = std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::TypeId(0) },
-                                      ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::TypeId(0) } };
+    const auto layouts =
+        std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::TypeId(0) }, ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::TypeId(0) } };
     auto columns = storage.checkout<ygg::Columns>();
     columns->values.assign(layouts.begin(), layouts.end());
     const auto built = urd::resolve(*columns, repository);
@@ -557,8 +560,8 @@ TEST(YggdrasilTests, RepositoryInternsAndFindsBuilderAndInternedViews)
 TEST(YggdrasilTests, ScratchRelationsDrawRelationsWithTheirRows)
 {
     auto scratch = ygg::FreeScratchRelations();
-    const auto columns = std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::TypeId(0) },
-                                      ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::TypeId(0) } };
+    const auto columns =
+        std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::TypeId(0) }, ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::TypeId(0) } };
     const ygg::FreeScratchRelation* first = nullptr;
     {
         auto relation = scratch.draw(columns);
@@ -613,8 +616,8 @@ TEST(YggdrasilTests, CopyWritesARelationIntoAnotherRepository)
 {
     auto storage = ygg::FreeRelationStorage();
     auto scratch = ygg::FreeScratchRelations();
-    const auto columns = std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::TypeId(0) },
-                                      ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::TypeId(0) } };
+    const auto columns =
+        std::array { ygg::ColumnLayout { urd::index<ygg::Column>(0), ygg::TypeId(0) }, ygg::ColumnLayout { urd::index<ygg::Column>(1), ygg::TypeId(0) } };
     auto relation = scratch.draw(columns);
     relation->insert(std::array<ygg::Value, 2> { 3, 4 });
     relation->insert(std::array<ygg::Value, 2> { 1, 2 });
@@ -1075,7 +1078,8 @@ TEST(YggdrasilTests, CommonInterningAcceptsRowsWithoutSymbolIdentity)
     EXPECT_FALSE(duplicate_created);
     EXPECT_EQ(duplicate.index(), first.index());
     EXPECT_EQ(first.template get<urd::index<Object>>(0), urd::index<Object>(3));
-    EXPECT_EQ((urd::detail::as_member<urd::key<RepositoryTypesRelation, Row<RepositoryTypesRelation>>>(first)), first.index());  // a row's view written as its key
+    EXPECT_EQ((urd::detail::as_member<urd::key<RepositoryTypesRelation, Row<RepositoryTypesRelation>>>(first)),
+              first.index());  // a row's view written as its key
 }
 
 TEST(YggdrasilTests, CommonRepositoryLayersHaveDistinctNumbersAndParents)

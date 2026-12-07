@@ -25,9 +25,9 @@
 #include <urd/elements/keyed.hpp>
 #include <urd/repr/maps/index_map.hpp>
 #include <urd/repr/sequences/flat_sequence.hpp>
+#include <urd/repr/sequences/sequence.hpp>
 #include <urd/repr/wrappers/layer.hpp>
 #include <urd/store.hpp>
-#include <urd/repr/sequences/sequence.hpp>
 
 namespace
 {

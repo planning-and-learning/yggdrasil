@@ -73,8 +73,8 @@ struct ScratchRelation
     void clear()
     {
         const auto columns = view().columns();
-        columns_kept.values.assign(columns.begin(), columns.end());               // its buffer kept: no allocation once warm
-        const auto pool = std::get<urd::key_t<F>>(relation.pool);  // interned by its initialization
+        columns_kept.values.assign(columns.begin(), columns.end());  // its buffer kept: no allocation once warm
+        const auto pool = std::get<urd::key_t<F>>(relation.pool);    // interned by its initialization
         rows.clear();
         relation.layout = rows.insert(columns_kept).first.index();  // validated when it was initialized
         relation.pool = pool;

@@ -327,7 +327,9 @@ void tag_invoke(boost::json::value_from_tag, boost::json::value& result, const E
 
 /// An enum formatted as a number (format_as, found by its namespace: a column's TypeId): that number.
 template<typename E>
-    requires std::is_enum_v<E> && requires(E value) { { format_as(value) } -> std::integral; }
+    requires std::is_enum_v<E> && requires(E value) {
+        { format_as(value) } -> std::integral;
+    }
 void tag_invoke(boost::json::value_from_tag, boost::json::value& result, const E& value, Dictionaries* /*dictionaries*/)
 { result = format_as(value); }
 

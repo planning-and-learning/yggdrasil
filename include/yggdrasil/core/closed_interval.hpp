@@ -52,18 +52,18 @@ public:
     friend bool operator!=(const ClosedInterval& lhs, const ClosedInterval& rhs) noexcept { return !(lhs == rhs); }
 
     friend ClosedInterval operator+(const ClosedInterval& lhs, const ClosedInterval& rhs) noexcept
-    { return ClosedInterval(boost::numeric::operator+(lhs.get_interval(), rhs.get_interval())); }
+    { return ClosedInterval(boost::numeric::operator+(lhs.interval(), rhs.interval())); }
 
     friend ClosedInterval operator-(const ClosedInterval& lhs, const ClosedInterval& rhs) noexcept
-    { return ClosedInterval(boost::numeric::operator-(lhs.get_interval(), rhs.get_interval())); }
+    { return ClosedInterval(boost::numeric::operator-(lhs.interval(), rhs.interval())); }
 
-    friend ClosedInterval operator-(const ClosedInterval& el) noexcept { return ClosedInterval(boost::numeric::operator-(el.get_interval())); }
+    friend ClosedInterval operator-(const ClosedInterval& el) noexcept { return ClosedInterval(boost::numeric::operator-(el.interval())); }
 
     friend ClosedInterval operator*(const ClosedInterval& lhs, const ClosedInterval& rhs) noexcept
-    { return ClosedInterval(boost::numeric::operator*(lhs.get_interval(), rhs.get_interval())); }
+    { return ClosedInterval(boost::numeric::operator*(lhs.interval(), rhs.interval())); }
 
     friend ClosedInterval operator/(const ClosedInterval& lhs, const ClosedInterval& rhs) noexcept
-    { return ClosedInterval(boost::numeric::operator/(lhs.get_interval(), rhs.get_interval())); }
+    { return ClosedInterval(boost::numeric::operator/(lhs.interval(), rhs.interval())); }
 
     friend ClosedInterval intersect(const ClosedInterval& lhs, const ClosedInterval& rhs) noexcept
     { return ClosedInterval(boost::numeric::intersect(lhs.m_interval, rhs.m_interval)); }
@@ -85,11 +85,11 @@ public:
      * Getters
      */
 
-    [[nodiscard]] constexpr const Interval& get_interval() const noexcept { return m_interval; }
+    [[nodiscard]] constexpr const Interval& interval() const noexcept { return m_interval; }
 
-    friend A lower(const ClosedInterval& el) noexcept { return lower(el.get_interval()); }
+    friend A lower(const ClosedInterval& el) noexcept { return lower(el.interval()); }
 
-    friend A upper(const ClosedInterval& el) noexcept { return upper(el.get_interval()); }
+    friend A upper(const ClosedInterval& el) noexcept { return upper(el.interval()); }
 
     /// Whether it is empty, and its bounds where it is not: every empty interval alike.
     [[nodiscard]] auto normalized() const noexcept

@@ -37,12 +37,11 @@ struct ColumnLayout
     friend bool operator==(const ColumnLayout&, const ColumnLayout&) = default;
     friend auto operator<=>(const ColumnLayout&, const ColumnLayout&) = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"label", &ColumnLayout::label>, urd::field<"type", &ColumnLayout::type>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::Members<&ColumnLayout::label, &ColumnLayout::type> {}; }
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"label", &ColumnLayout::label>, urd::field<"type", &ColumnLayout::type>> {}; }
 
     static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
+
+    static constexpr auto cista_members() noexcept { return urd::cista_members_of<ColumnLayout>(); }
 };
 }  // namespace ygg
 

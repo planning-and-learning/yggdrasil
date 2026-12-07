@@ -32,17 +32,18 @@
 
 namespace ygg::tests
 {
+namespace
+{
 struct ConcurrentElement
 {
     using storage = urd::interned;
 };
+
 struct ConcurrentSerializedElement
 {
     using storage = urd::interned;
 };
 
-namespace
-{
 template<typename Width>
 struct ConcurrentRelation
 {

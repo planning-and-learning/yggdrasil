@@ -47,12 +47,12 @@ using OwnedView = urd::index_view<T, typename Repo::template Owner<T>, key_t<T>>
 // NOLINTBEGIN(cppcoreguidelines-macro-usage,bugprone-macro-parentheses): the macros expand to explicit instantiations,
 // declarations, which no function gives; their arguments are types and a prefix, which no parentheses may enclose. They
 // expand at global scope: the functions are named from ygg (a leading :: would read as a member of the return type).
-#define YGG_FORMALISM_INTERNING_AT(z, I, ARGS)                                                                                              \
-    BOOST_PP_TUPLE_ELEM(3, 0, ARGS)                                                                                                         \
+#define YGG_FORMALISM_INTERNING_AT(z, I, ARGS)                                                                                            \
+    BOOST_PP_TUPLE_ELEM(3, 0, ARGS)                                                                                                       \
     template std::pair<::ygg::formalism::detail::InternedView<BOOST_PP_TUPLE_ELEM(3, 1, ARGS), BOOST_PP_TUPLE_ELEM(3, 2, ARGS), I>, bool> \
-    ygg::formalism::KeyedRepository<BOOST_PP_TUPLE_ELEM(3, 1, ARGS)>::insert(                                                               \
-        ::ygg::formalism::detail::InternedBuilder<BOOST_PP_TUPLE_ELEM(3, 1, ARGS), BOOST_PP_TUPLE_ELEM(3, 2, ARGS), I>&,                    \
-        BOOST_PP_TUPLE_ELEM(3, 2, ARGS)&);
+    ygg::formalism::KeyedRepository<BOOST_PP_TUPLE_ELEM(3, 1, ARGS)>::insert(                                                             \
+        ::ygg::formalism::detail::InternedBuilder<BOOST_PP_TUPLE_ELEM(3, 1, ARGS), BOOST_PP_TUPLE_ELEM(3, 2, ARGS), I>&,                  \
+        BOOST_PP_TUPLE_ELEM(3, 2, ARGS) &);
 
 /// Explicit instantiations (PREFIX extern: declarations) of interning a builder (insert, the builder written into) of
 /// each of builder storage Builder's types First to Last (Builder::Types) into repository Repo, with Builder's scratch
@@ -63,17 +63,19 @@ using OwnedView = urd::index_view<T, typename Repo::template Owner<T>, key_t<T>>
 
 /// The same for one type (the last argument, which may hold commas), of finding the record a builder of it writes
 /// (find, the builder written into), and of interning (insert) and finding (find) a view of a builder of it.
-#define YGG_FORMALISM_FINDING_OF(PREFIX, Builder, ...)                                                                                 \
-    PREFIX template std::optional<::ygg::formalism::detail::OwnedView<Builder::Context, __VA_ARGS__>>                               \
-    ygg::formalism::KeyedRepository<Builder::Context>::find(urd::builder<__VA_ARGS__, Builder::Context>&, Builder&);
-#define YGG_FORMALISM_VIEW_INTERNING_OF(PREFIX, Builder, ...)                                                                          \
-    PREFIX template std::pair<::ygg::formalism::detail::OwnedView<Builder::Context, __VA_ARGS__>, bool>                             \
-    ygg::formalism::KeyedRepository<Builder::Context>::insert(                                                                      \
-        const urd::borrowed_view<__VA_ARGS__, Builder::Context, urd::builder<__VA_ARGS__, Builder::Context>>&, Builder&);
-#define YGG_FORMALISM_VIEW_FINDING_OF(PREFIX, Builder, ...)                                                                            \
-    PREFIX template std::optional<::ygg::formalism::detail::OwnedView<Builder::Context, __VA_ARGS__>>                               \
-    ygg::formalism::KeyedRepository<Builder::Context>::find(                                                                        \
-        const urd::borrowed_view<__VA_ARGS__, Builder::Context, urd::builder<__VA_ARGS__, Builder::Context>>&, Builder&);
+#define YGG_FORMALISM_FINDING_OF(PREFIX, Builder, ...)                                                                                                         \
+    PREFIX template std::optional<::ygg::formalism::detail::OwnedView<Builder::Context, __VA_ARGS__>> ygg::formalism::KeyedRepository<Builder::Context>::find( \
+        urd::builder<__VA_ARGS__, Builder::Context>&,                                                                                                          \
+        Builder&);
+#define YGG_FORMALISM_VIEW_INTERNING_OF(PREFIX, Builder, ...)                                                  \
+    PREFIX template std::pair<::ygg::formalism::detail::OwnedView<Builder::Context, __VA_ARGS__>, bool>        \
+    ygg::formalism::KeyedRepository<Builder::Context>::insert(                                                 \
+        const urd::borrowed_view<__VA_ARGS__, Builder::Context, urd::builder<__VA_ARGS__, Builder::Context>>&, \
+        Builder&);
+#define YGG_FORMALISM_VIEW_FINDING_OF(PREFIX, Builder, ...)                                                                                                    \
+    PREFIX template std::optional<::ygg::formalism::detail::OwnedView<Builder::Context, __VA_ARGS__>> ygg::formalism::KeyedRepository<Builder::Context>::find( \
+        const urd::borrowed_view<__VA_ARGS__, Builder::Context, urd::builder<__VA_ARGS__, Builder::Context>>&,                                                 \
+        Builder&);
 // NOLINTEND(cppcoreguidelines-macro-usage,bugprone-macro-parentheses)
 
 #endif

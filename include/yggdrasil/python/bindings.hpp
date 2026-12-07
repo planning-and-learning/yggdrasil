@@ -40,8 +40,8 @@ void bind_unsigned_integer(nb::module_& m, const std::string& name)
 }
 
 /// Binds repository.insert(data) -> (view, created), and repository.view(key) -> the view of the record of T under
-/// key (IndexError where no layer holds it: view_at); each view keeps the repository alive. insert takes data by reference, as C++ insert does: no copy, and the
-/// caller's object is canonicalized in place.
+/// key (IndexError where no layer holds it: view_at); each view keeps the repository alive. insert takes data by reference, as C++ insert does: no copy, and
+/// the caller's object is canonicalized in place.
 template<typename T, typename Repository>
 void bind_insert(nb::class_<Repository>& repository)
 {

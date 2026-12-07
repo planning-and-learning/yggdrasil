@@ -39,7 +39,7 @@ inline int64_t parse_linux_peak_memory_usage_in_kb(std::istream& in)
 }  // namespace detail
 #endif
 
-inline int64_t get_peak_memory_usage_in_bytes()
+inline int64_t peak_memory_usage_in_bytes()
 {
     auto memory_in_kb = int64_t { -1 };
 

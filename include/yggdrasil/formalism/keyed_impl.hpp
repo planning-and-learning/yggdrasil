@@ -133,7 +133,6 @@ KeyedRepository<Derived>::insert(B& built, Storage& storage, const Hints&... hin
         return part_of<key_t<built_kind_t<B>>, true>(self()).insert(built, storage, hints...);
 }
 
-
 template<typename Derived>
 template<AnyBuilder B, IsBuilderStorage Storage, typename... Hints>
     requires LooksUpBuilder<Derived, built_kind_t<B>, built_context_t<B>, Storage>
