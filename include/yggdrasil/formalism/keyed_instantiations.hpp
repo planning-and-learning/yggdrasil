@@ -113,9 +113,14 @@ using OwnedView = urd::index_view<T, typename Repo::template Owner<T>, key_t<T>>
     ygg::formalism::KeyedRepository<Builder::Context>::insert(                                                 \
         const urd::borrowed_view<__VA_ARGS__, Builder::Context, urd::builder<__VA_ARGS__, Builder::Context>>&, \
         Builder&);
+// Finding a view of either form a child resolves to: a builder's (found as that builder) and an interned record's (its
+// own, checked to be this repository's).
 #define YGG_FORMALISM_VIEW_FINDING_OF(PREFIX, Builder, ...)                                                                                                    \
     PREFIX template std::optional<::ygg::formalism::detail::OwnedView<Builder::Context, __VA_ARGS__>> ygg::formalism::KeyedRepository<Builder::Context>::find( \
         const urd::borrowed_view<__VA_ARGS__, Builder::Context, urd::builder<__VA_ARGS__, Builder::Context>>&,                                                 \
+        Builder&);                                                                                                                                             \
+    PREFIX template std::optional<::ygg::formalism::detail::OwnedView<Builder::Context, __VA_ARGS__>> ygg::formalism::KeyedRepository<Builder::Context>::find( \
+        const urd::index_view<__VA_ARGS__, Builder::Context, ::ygg::formalism::key_t<__VA_ARGS__>>&,                                                          \
         Builder&);
 // NOLINTEND(cppcoreguidelines-macro-usage,bugprone-macro-parentheses)
 
