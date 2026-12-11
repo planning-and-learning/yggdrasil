@@ -120,7 +120,7 @@ using OwnedView = urd::index_view<T, typename Repo::template Owner<T>, key_t<T>>
         const urd::borrowed_view<__VA_ARGS__, Builder::Context, urd::builder<__VA_ARGS__, Builder::Context>>&,                                                 \
         Builder&);                                                                                                                                             \
     PREFIX template std::optional<::ygg::formalism::detail::OwnedView<Builder::Context, __VA_ARGS__>> ygg::formalism::KeyedRepository<Builder::Context>::find( \
-        const urd::index_view<__VA_ARGS__, Builder::Context, ::ygg::formalism::key_t<__VA_ARGS__>>&,                                                          \
+        const urd::index_view<__VA_ARGS__, Builder::Context, ::ygg::formalism::key_t<__VA_ARGS__>>&,                                                           \
         Builder&);
 // NOLINTEND(cppcoreguidelines-macro-usage,bugprone-macro-parentheses)
 
