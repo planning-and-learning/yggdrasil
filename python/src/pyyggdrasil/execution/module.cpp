@@ -16,7 +16,7 @@ namespace yggdrasil
 void bind_execution_module_definitions(nb::module_& m)
 {
     nb::class_<ygg::ExecutionContext>(m, "ExecutionContext", "Limits oneTBB execution to a fixed number of worker threads.")
-        .def(nb::new_([](std::size_t num_threads) { return ygg::ExecutionContext::create(num_threads); }),
+        .def(nb::new_(&ygg::ExecutionContext::create),
              nb::arg("num_threads"),
              "Create an execution context with num_threads worker threads.")
         .def_prop_ro("num_threads", &ygg::ExecutionContext::num_threads, "Configured worker thread count.")

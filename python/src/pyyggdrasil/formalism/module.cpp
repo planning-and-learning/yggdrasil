@@ -40,8 +40,7 @@ void bind_formalism_module_definitions(nb::module_& m)
 
     using RelationTag = ygg::Relation<ygg::Schema>;
     using RelationRepository = ygg::FreeRelationRepository;
-    using SchemaView = urd::index_view<ygg::Schema, RelationRepository>;
-    using ColumnsView = urd::index_view<ygg::Columns, RelationRepository>;
+    using RowBuilder = urd::builder<ygg::Row<ygg::Schema>, RelationRepository>;
     using RelationBuilderView = ygg::FreeRelationBuilderView;
     using Relation = ygg::FreeRelationBuilder;
 
@@ -57,15 +56,13 @@ void bind_formalism_module_definitions(nb::module_& m)
         .value("BOOL", ygg::type_id<bool>)
         .value("OBJECT", ygg::type_id<urd::index<ygg::formalism::Object>>);
     // A column's label and type, a plain value (no store holds it).
-    nb::class_<ygg::ColumnLayout>(m, "ColumnLayout", "A column: its label and type, a plain value.")
-        .def(nb::init<urd::index<ygg::Column>, ygg::TypeId>(), nb::arg("label"), nb::arg("type"))
-        .def_rw("label", &ygg::ColumnLayout::label)
-        .def_rw("type", &ygg::ColumnLayout::type)
-        .def("__eq__", [](const ygg::ColumnLayout& lhs, const ygg::ColumnLayout& rhs) { return lhs == rhs; })
-        .def(
-            "__repr__",
-            [](const ygg::ColumnLayout& column)
-            { return "ColumnLayout(label=" + std::to_string(column.label.value) + ", type=" + std::to_string(static_cast<std::uint32_t>(column.type)) + ")"; });
+    auto column_layout = nb::class_<ygg::ColumnLayout>(m, "ColumnLayout", "A column: its label and type, a plain value.")
+                             .def(nb::init<urd::index<ygg::Column>, ygg::TypeId>(), nb::arg("label"), nb::arg("type"))
+                             .def_rw("label", &ygg::ColumnLayout::label)
+                             .def_rw("type", &ygg::ColumnLayout::type);
+    urd::python::add_comparison(column_layout);
+    urd::python::add_hash(column_layout);
+    urd::python::add_print(column_layout);
     urd::python::bind_index<urd::key<ygg::Schema, ygg::Row<ygg::Schema>>>(m);
 
     // The records: <Name>Index, <Name>Data, <Name>Builder and <Name>, the view.
@@ -91,32 +88,31 @@ void bind_formalism_module_definitions(nb::module_& m)
         .def("__len__", [](const RelationRepository& repository) { return repository.size<RelationTag>(); })
         .def("clear", &RelationRepository::clear)
         .def("insert",
-             static_cast<std::pair<SchemaView, bool> (RelationRepository::*)(urd::data<ygg::Schema>&)>(&RelationRepository::insert),
+             &RelationRepository::template insert<ygg::Schema>,
              nb::arg("schema"),
              "Interns a Schema: the pool of free relations of its column types.")
         .def(
             "insert",
-            [](RelationRepository& repository, urd::builder<ygg::Row<ygg::Schema>, RelationRepository>& row, ygg::FreeRelationStorage& storage)
-            { return repository.insert(row, storage); },
+            &RelationRepository::template insert<RowBuilder, ygg::FreeRelationStorage>,
             nb::arg("row"),
             nb::arg("storage"),
             "Stores a row builder's row in its relation's pool where no layer holds it: its view, and whether it was stored now.")
         .def(
             "insert",
-            [](RelationRepository& repository, urd::data<ygg::Row<ygg::Schema>>& row) { return repository.insert(row); },
+            &RelationRepository::template insert<ygg::Row<ygg::Schema>>,
             nb::arg("row"),
             "Stores a row record in its relation's pool where no layer holds it: its view, and whether it was stored now.")
         .def("insert",
-             static_cast<std::pair<ColumnsView, bool> (RelationRepository::*)(urd::data<ygg::Columns>&)>(&RelationRepository::insert),
+             &RelationRepository::template insert<ygg::Columns>,
              nb::arg("columns"))
         .def(
             "insert",
-            [](RelationRepository& repository, urd::data<RelationTag>& relation) { return repository.insert(relation); },
+            &RelationRepository::template insert<RelationTag>,
             nb::arg("relation"),
             "Interns a relation record, canonicalized first (its rows in tuple order, unique).")
         .def(
             "insert",
-            [](RelationRepository& repository, Relation& relation, ygg::FreeRelationStorage& storage) { return repository.insert(relation, storage); },
+            &RelationRepository::template insert<Relation, ygg::FreeRelationStorage>,
             nb::arg("relation"),
             nb::arg("storage"),
             "Interns a relation builder through a builder storage (FreeRelationStorage, reused across calls): its record, its "
