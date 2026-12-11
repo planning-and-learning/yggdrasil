@@ -91,32 +91,26 @@ void bind_formalism_module_definitions(nb::module_& m)
              &RelationRepository::template insert<ygg::Schema>,
              nb::arg("schema"),
              "Interns a Schema: the pool of free relations of its column types.")
-        .def(
-            "insert",
-            &RelationRepository::template insert<RowBuilder, ygg::FreeRelationStorage>,
-            nb::arg("row"),
-            nb::arg("storage"),
-            "Stores a row builder's row in its relation's pool where no layer holds it: its view, and whether it was stored now.")
-        .def(
-            "insert",
-            &RelationRepository::template insert<ygg::Row<ygg::Schema>>,
-            nb::arg("row"),
-            "Stores a row record in its relation's pool where no layer holds it: its view, and whether it was stored now.")
         .def("insert",
-             &RelationRepository::template insert<ygg::Columns>,
-             nb::arg("columns"))
-        .def(
-            "insert",
-            &RelationRepository::template insert<RelationTag>,
-            nb::arg("relation"),
-            "Interns a relation record, canonicalized first (its rows in tuple order, unique).")
-        .def(
-            "insert",
-            &RelationRepository::template insert<Relation, ygg::FreeRelationStorage>,
-            nb::arg("relation"),
-            nb::arg("storage"),
-            "Interns a relation builder through a builder storage (FreeRelationStorage, reused across calls): its record, its "
-            "rows in tuple order.")
+             &RelationRepository::template insert<RowBuilder, ygg::FreeRelationStorage>,
+             nb::arg("row"),
+             nb::arg("storage"),
+             "Stores a row builder's row in its relation's pool where no layer holds it: its view, and whether it was stored now.")
+        .def("insert",
+             &RelationRepository::template insert<ygg::Row<ygg::Schema>>,
+             nb::arg("row"),
+             "Stores a row record in its relation's pool where no layer holds it: its view, and whether it was stored now.")
+        .def("insert", &RelationRepository::template insert<ygg::Columns>, nb::arg("columns"))
+        .def("insert",
+             &RelationRepository::template insert<RelationTag>,
+             nb::arg("relation"),
+             "Interns a relation record, canonicalized first (its rows in tuple order, unique).")
+        .def("insert",
+             &RelationRepository::template insert<Relation, ygg::FreeRelationStorage>,
+             nb::arg("relation"),
+             nb::arg("storage"),
+             "Interns a relation builder through a builder storage (FreeRelationStorage, reused across calls): its record, its "
+             "rows in tuple order.")
         .def("view",
              static_cast<RelationBuilderView (RelationRepository::*)(const Relation&) const>(&RelationRepository::view),
              nb::arg("relation"),
