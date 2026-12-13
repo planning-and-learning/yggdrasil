@@ -691,8 +691,8 @@ TEST(YggdrasilTests, RowBuilderReadsItsTypesFromItsRelationInEachForm)
     const auto stored = repository.insert(owned).first;
     // Its whole key: its relation, then the number its relation's slot gave it.
     EXPECT_EQ(owned.key(), stored.index());
-    // Owned or packed in its slot, a row hashes as its values (urd's range hash): the slot finds it by its owned form.
-    EXPECT_EQ(urd::Hash<urd::data<ygg::Row<ygg::Schema>>> {}(owned), urd::Hash<ygg::PackedRow<ygg::Schema>> {}(repository[stored.index()]));
+    // Owned or packed in its slot, a row's values hash alike (urd's range hash): the slot finds it by them.
+    EXPECT_EQ(urd::hash_range(owned.values), urd::Hash<ygg::PackedRow<ygg::Schema>> {}(repository[stored.index()]));
     EXPECT_EQ(urd::get<ygg::Schema>(owned.key()), relation);
     EXPECT_EQ(stored.type(0), ygg::type_id<bool>);
     EXPECT_EQ(stored.get<std::uint32_t>(1), 7U);

@@ -271,9 +271,10 @@ TEST(KeyLookup, ARowIsInternedFromItsBuilderAndReadByItsKey)
     EXPECT_EQ(urd::resolve(content, repository).value(0), row[0]);
     EXPECT_EQ(urd::resolve(content, repository).get<std::uint32_t>(0), 7U);  // an owned row reads typed through its relation
     EXPECT_EQ(repository.find(content), stored);
-    // Its content identifies it: hashed alike owned and packed, its relation selecting the slot, not compared.
-    EXPECT_EQ(urd::Hash<urd::data<ygg::Row<ygg::Schema>>> {}(content), urd::Hash<ygg::PackedRow<ygg::Schema>> {}(row));
-    EXPECT_EQ(content, urd::data<ygg::Row<ygg::Schema>>(urd::index<ygg::Schema>(9), urd::Store<urd::sequence<ygg::Value>, urd::flat>(row.begin(), row.end())));
+    // Its values hash alike owned and packed (its relation's slot finds it by them); as a record it is its relation and
+    // its values: rows of two relations with the same values differ.
+    EXPECT_EQ(urd::hash_range(content.values), urd::Hash<ygg::PackedRow<ygg::Schema>> {}(row));
+    EXPECT_NE(content, urd::data<ygg::Row<ygg::Schema>>(urd::index<ygg::Schema>(9), urd::Store<urd::sequence<ygg::Value>, urd::flat>(row.begin(), row.end())));
 
     // A held row (a record not interned yet, as a child holds one) is interned and found like a builder: under its relation.
     auto held = urd::data<ygg::Row<ygg::Schema>>(pool, urd::Store<urd::sequence<ygg::Value>, urd::flat>(row.begin(), row.end()));

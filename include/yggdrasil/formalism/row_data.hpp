@@ -7,10 +7,12 @@
 #include "yggdrasil/formalism/declarations.hpp"
 #include "yggdrasil/formalism/values.hpp"
 
+#include <algorithm>
 #include <concepts>
 #include <cstddef>
 #include <ranges>
 #include <urd/elements/flat_containers.hpp>
+#include <urd/elements/equal_to.hpp>
 #include <urd/elements/hash.hpp>
 #include <urd/elements/packed_row.hpp>
 #include <urd/repr/containers/schema_rows.hpp>
@@ -54,9 +56,8 @@ namespace urd
 {
 
 /// A row owned outside its pool: its relation (the pool it is stored in: its key's first part) and its values, one per
-/// column (an object as its index's value), unpacked. Identified by its values alone (its content: what its slot packs,
-/// PackedRow<F>, and what an insertion or a lookup deduplicates in the slot its relation selects: urd::insert_at,
-/// urd::find_at, the slot taking its values): hashed and compared as its packed form is.
+/// column (an object as its index's value), unpacked. Identified by both, as its builder is; its slot (the one its
+/// relation selects: urd::insert_at, urd::find_at) packs its values (PackedRow<F>) and deduplicates by them.
 template<typename F>
 struct data<ygg::Row<F>>
 {
@@ -81,8 +82,9 @@ struct data<ygg::Row<F>>
     static constexpr auto fields() noexcept
     { return urd::Fields<urd::field<"relation", &data::relation, urd::key_part>, urd::field<"values", &data::values>> {}; }
 
-    /// Its content alone: the relation selects the slot, the values are what the slot deduplicates.
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::values> {}; }
+    /// Its relation and its values, as its builder's (all its fields): rows of two relations may hold the same values. The
+    /// slot its relation selects deduplicates by the values alone (RelationRepository: prehashed_values).
+    static constexpr auto identifying_members() noexcept { return urd::Members<&data::relation, &data::values> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 
@@ -90,13 +92,22 @@ struct data<ygg::Row<F>>
     [[nodiscard]] urd::key<F, ygg::Row<F>> key() const noexcept { return urd::key<F, ygg::Row<F>>(relation, index); }
 };
 
-/// A packed row hashes as the range of its values, as an owned row does (urd hashes data<Row<F>> by its one identifying
-/// member, its values, as that range): the slot finds a row by its owned form. urd's range hash is opt-in for the
-/// ranges it knows, and the packed row is a reader urd does not know.
+/// A packed row hashes as the range of its values, as an owned row's values do (the member a stored row's values read
+/// as: compressed_form). urd's range hash is opt-in for the ranges it knows, and the packed row is a reader urd does not
+/// know.
 template<typename F>
 struct Hash<ygg::PackedRow<F>>
 {
     [[nodiscard]] hash_t operator()(const ygg::PackedRow<F>& row) const { return urd::hash_range(row); }
+};
+
+/// Two packed rows are equal where they lie in the same relation and hold the same values: rows of two relations may
+/// hold the same values, and a record's key member of a row reads as its packed row.
+template<typename F>
+struct EqualTo<ygg::PackedRow<F>>
+{
+    [[nodiscard]] bool operator()(const ygg::PackedRow<F>& lhs, const ygg::PackedRow<F>& rhs) const
+    { return lhs.relation() == rhs.relation() && std::ranges::equal(lhs, rhs); }
 };
 
 }  // namespace urd
