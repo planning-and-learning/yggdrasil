@@ -4,6 +4,8 @@
 
 import gc
 
+import pytest
+
 from pyyggdrasil import formalism as f
 
 
@@ -27,6 +29,18 @@ def test_a_relation_builder_inserts_in_tuple_order_and_reads_through_its_view() 
     assert view.arity() == 2
     assert len(view.rows()) == 1
     assert view.contains([1, 5])
+
+
+def test_interned_columns_are_immutable() -> None:
+    repository = f.RelationRepository()
+    column = f.ColumnLayout(label=f.ColumnIndex(0), type=f.ColumnType.UINT32)
+    layout, _ = repository.insert(f.ColumnsData([column]))
+    stored = layout.values()[0]
+    for field, value in (("label", f.ColumnIndex(1)), ("type", f.ColumnType.BOOL)):
+        with pytest.raises(AttributeError):
+            setattr(stored, field, value)
+    assert layout.values() == [column]
+    assert repository.insert(f.ColumnsData([column])) == (layout, False)
 
 
 def test_a_schema_builder_is_set_from_its_records_form_without_a_repository() -> None:

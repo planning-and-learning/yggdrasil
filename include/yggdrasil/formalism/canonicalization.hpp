@@ -12,6 +12,8 @@
 #include "yggdrasil/formalism/values.hpp"
 
 #include <algorithm>
+#include <cstddef>
+#include <iterator>
 #include <ranges>
 #include <span>
 #include <urd/elements/canonical.hpp>
@@ -83,12 +85,12 @@ struct TupleOrder
     }
 
 private:
-    /// A row's first values, as many as the prefix has.
+    /// A shorter row sorts before the prefix even when all its values match.
     template<typename Values>
     static auto first(const Values& values, const RowPrefix& prefix)
     {
-        return std::ranges::subrange(std::ranges::begin(values),
-                                     std::ranges::next(std::ranges::begin(values), static_cast<std::ptrdiff_t>(prefix.values.size())));
+        const auto begin = std::ranges::begin(values);
+        return std::ranges::subrange(begin, std::ranges::next(begin, static_cast<std::ptrdiff_t>(prefix.values.size()), std::ranges::end(values)));
     }
 };
 

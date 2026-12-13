@@ -33,17 +33,16 @@ void prepare_for_insert(const Repository& /*repository*/, urd::data<Columns>& co
 { ygg::validate_columns(std::span<const ColumnLayout>(columns.values.data(), columns.values.size())); }
 
 /// A relation record made canonical and checked before it is inserted (by the repository's one insert): its rows in tuple order,
-/// unique; its columns' types its pool's (its relation symbol's: std::out_of_range where no layer holds it; its
-/// columns were checked as they were inserted).
+/// unique, its column types those of its pool. A missing layout or pool throws std::out_of_range.
 template<typename Repository, typename F>
     requires formalism::SupportsSymbol<Repository, Relation<F>>
 void prepare_for_insert(const Repository& repository, urd::data<Relation<F>>& relation)
 {
-    ygg::canonicalize(relation, repository);
-    const auto& values = repository[relation.layout]->values;
+    const auto& values = repository.at(relation.layout)->values;
     const auto columns = std::span<const ColumnLayout>(values.data(), values.size());
     if (!std::ranges::equal(repository.view_at(relation.pool).column_types(), columns, {}, {}, &ColumnLayout::type))
         throw std::invalid_argument("Repository: the columns' types are not the pool's.");
+    ygg::canonicalize(relation, repository);
     // ponytail: an assert, not a throw: O(rows) per insert (user). Catches ids beyond the pool (e.g. of another
     // repository), not an id that happens to exist in both.
     assert(std::ranges::all_of(relation.rows, [&](urd::key<F, Row<F>> key) { return urd::get<F>(key) == relation.pool && repository.owner(key) != nullptr; })

@@ -55,11 +55,11 @@ void bind_formalism_module_definitions(nb::module_& m)
         .value("FLOAT64", ygg::type_id<double>)
         .value("BOOL", ygg::type_id<bool>)
         .value("OBJECT", ygg::type_id<urd::index<ygg::formalism::Object>>);
-    // A column's label and type, a plain value (no store holds it).
-    auto column_layout = nb::class_<ygg::ColumnLayout>(m, "ColumnLayout", "A column: its label and type, a plain value.")
+    // Columns.values() can return references into an interned layout.
+    auto column_layout = nb::class_<ygg::ColumnLayout>(m, "ColumnLayout", "An immutable column label and type.")
                              .def(nb::init<urd::index<ygg::Column>, ygg::TypeId>(), nb::arg("label"), nb::arg("type"))
-                             .def_rw("label", &ygg::ColumnLayout::label)
-                             .def_rw("type", &ygg::ColumnLayout::type);
+                             .def_ro("label", &ygg::ColumnLayout::label)
+                             .def_ro("type", &ygg::ColumnLayout::type);
     urd::python::add_comparison(column_layout);
     urd::python::add_hash(column_layout);
     urd::python::add_print(column_layout);

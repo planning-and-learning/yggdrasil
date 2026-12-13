@@ -507,11 +507,14 @@ TEST(YggdrasilTests, RelationBuilderKeepsTupleOrderAndInterns)
     EXPECT_EQ(starting(built, 1), (urd::Store<urd::sequence<ygg::Value>> { 5, 7 }));
     EXPECT_EQ(starting(built, 2), (urd::Store<urd::sequence<ygg::Value>> { 1 }));
     EXPECT_TRUE(starting(built, 3).empty());
+    const auto too_long = std::array<ygg::Value, 3> { 1, 5, 0 };
+    EXPECT_TRUE(built.with_prefix(too_long).empty());
 
     auto storage = ygg::FreeRelationStorage();
     const auto [interned, created] = repository.insert(relation, storage);
     EXPECT_TRUE(created);
     EXPECT_EQ(starting(interned, 1), (urd::Store<urd::sequence<ygg::Value>> { 5, 7 }));
+    EXPECT_TRUE(interned.with_prefix(too_long).empty());
 
     // A record of the same rows, in another order: not canonical, until the repository's one insert makes it so.
     auto reversed = urd::Store<urd::sequence<urd::key<ygg::Schema, ygg::Row<ygg::Schema>>>, urd::flat>();
@@ -530,6 +533,16 @@ TEST(YggdrasilTests, RelationBuilderKeepsTupleOrderAndInterns)
     EXPECT_TRUE(relation.erase(repository, row(1, 7)));
     EXPECT_FALSE(relation.erase(repository, row(1, 7)));
     EXPECT_EQ(repository.view(relation).rows().size(), 2U);
+}
+
+TEST(YggdrasilTests, RelationRequiresAStoredLayout)
+{
+    auto repository = ygg::FreeRelationRepository();
+    const auto pool = insert_schema(repository, std::array { ygg::type_id<bool> });
+    auto relation = urd::data<ygg::Relation<ygg::Schema>>(pool, urd::index<ygg::Columns>(0), {});
+    EXPECT_THROW((void) repository.find(relation), std::out_of_range);
+    EXPECT_THROW((void) repository.insert(relation), std::out_of_range);
+    EXPECT_EQ(repository.size<ygg::Relation<ygg::Schema>>(), 0U);
 }
 
 /// A repository interns a view of a record of its kinds as a child resolves to it, and finds it likewise: a builder's
