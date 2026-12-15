@@ -28,7 +28,7 @@ BOOST_FUSION_ADAPT_STRUCT(ygg::tests::Number, value)
 namespace ygg::tests
 {
 
-using Handler = diagnostics::ErrorHandler<std::string::const_iterator>;
+using Handler = diagnostics::StringErrorHandler;
 
 namespace
 {
@@ -260,6 +260,45 @@ TEST(YggdrasilX3Diagnostics, KeywordMatchesAWholeSymbolInAnyCase)
     auto first = input.cbegin();
     EXPECT_TRUE(boost::spirit::x3::parse(first, input.cend(), diagnostics::keyword(":action")));
     EXPECT_EQ(*first, '(');
+}
+
+TEST(YggdrasilX3Diagnostics, DiagnosticContextReportsSemanticErrorsAtTheActiveSource)
+{
+    const auto source = std::string(" (42) (7)");
+    auto first = source.cbegin();
+    auto output = std::ostringstream {};
+    auto handler = Handler(first, source.cend(), output, "numbers");
+    auto ast = Number {};
+    const auto grammar = boost::spirit::x3::with<boost::spirit::x3::error_handler_tag>(std::ref(handler))[number()];
+    ASSERT_TRUE(boost::spirit::x3::phrase_parse(first, source.cend(), grammar, boost::spirit::x3::ascii::space, ast));
+
+    auto context = diagnostics::DiagnosticContext {};
+    EXPECT_EQ(context.source(ast, ast), "");
+    try
+    {
+        context.throw_at(ast, diagnostics::SemanticError("too large"));
+    }
+    catch (const diagnostics::SemanticError& error)
+    {
+        EXPECT_FALSE(error.diagnostic().location);
+    }
+    {
+        const auto scope = diagnostics::DiagnosticContext::Scope(context, handler);
+        EXPECT_EQ(context.source(ast, ast), "(42)");
+        try
+        {
+            context.throw_at(ast, diagnostics::SemanticError("too large"));
+        }
+        catch (const diagnostics::SemanticError& error)
+        {
+            ASSERT_TRUE(error.diagnostic().location);
+            EXPECT_EQ(error.diagnostic().location.value().begin(), 1);
+        }
+    }
+    EXPECT_FALSE(context.active);
+    const auto error = diagnostics::DiagnosticContext::parse_error(handler, "fallback", source.cbegin() + 6);
+    ASSERT_TRUE(error.diagnostic().location);
+    EXPECT_EQ(error.diagnostic().location.value().begin(), 6);
 }
 
 }  // namespace ygg::tests

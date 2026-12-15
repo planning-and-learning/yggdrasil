@@ -4,13 +4,16 @@
 #ifndef YGG_DIAGNOSTICS_X3_HPP_
 #define YGG_DIAGNOSTICS_X3_HPP_
 
+#include "yggdrasil/diagnostics/declarations.hpp"
 #include "yggdrasil/diagnostics/diagnostic.hpp"
+#include "yggdrasil/diagnostics/errors.hpp"
 
 #include <boost/spirit/home/x3.hpp>
 #include <boost/spirit/home/x3/support/utility/error_reporting.hpp>
 #include <concepts>
 #include <functional>
 #include <iterator>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <urd/repr/sequences/sequence.hpp>
@@ -184,6 +187,64 @@ template<typename Handler>
 using ParserContext = boost::spirit::x3::
     context<boost::spirit::x3::error_handler_tag, std::reference_wrapper<Handler>, boost::spirit::x3::phrase_parse_context<decltype(comment_skipper())>::type>;
 
+/// The x3 context of rules parsed from a std::string.
+using StringParserContext = ParserContext<StringErrorHandler>;
+
+/// The error handler of the input being read, if any, so that semantic checks after parsing report their errors at
+/// the AST node's position in the source.
+struct DiagnosticContext
+{
+    std::optional<std::reference_wrapper<const StringErrorHandler>> active;
+
+    /// Makes an error handler the active one until the scope ends.
+    struct Scope
+    {
+        Scope(DiagnosticContext& diagnostics_, const StringErrorHandler& error_handler) : diagnostics(diagnostics_), previous(diagnostics_.active)
+        { diagnostics_.active = std::cref(error_handler); }
+
+        ~Scope() { diagnostics.active = previous; }
+
+        Scope(const Scope&) = delete;
+        Scope& operator=(const Scope&) = delete;
+        Scope(Scope&&) = delete;
+        Scope& operator=(Scope&&) = delete;
+
+        DiagnosticContext& diagnostics;
+        std::optional<std::reference_wrapper<const StringErrorHandler>> previous;
+    };
+
+    static ParseError parse_error(const StringErrorHandler& error_handler, const std::string& fallback, StringIterator position)
+    {
+        auto error = ParseError(fallback);
+        error.set_diagnostic(error_handler.diagnostic(fallback, position));
+        return error;
+    }
+
+    /// The input from the start of `first` to the end of `last`; empty without an active error handler.
+    [[nodiscard]] std::string source(const boost::spirit::x3::position_tagged& first, const boost::spirit::x3::position_tagged& last) const
+    {
+        if (!active)
+            return {};
+        return std::string(active->get().position_of(first).begin(), active->get().position_of(last).end());
+    }
+
+    template<std::derived_from<SemanticError> Error>
+    [[noreturn]] void throw_at(const boost::spirit::x3::position_tagged& node, Error error) const
+    {
+        if (active)
+            error.set_diagnostic(active->get().make_diagnostic(node, error.message()));
+        throw error;
+    }
+
+    template<std::derived_from<SemanticError> Error>
+    [[noreturn]] void throw_at(StringIterator position, Error error) const
+    {
+        if (active)
+            error.set_diagnostic(active->get().make_diagnostic(position, error.message()));
+        throw error;
+    }
+};
+
 /// Parses all of [first, last) with comment_skipper(); a recorded error or trailing input fails the parse.
 template<typename It, typename Parser, typename Ast>
 bool parse_full(It& first, It last, const Parser& parser, Ast& ast, ErrorHandler<It>& error_handler)
@@ -199,7 +260,7 @@ bool parse_full(It& first, It last, const Parser& parser, Ast& ast, ErrorHandler
 }
 
 template<typename Parser, typename Ast>
-bool parse_full(const std::string& source, const Parser& parser, Ast& ast, ErrorHandler<std::string::const_iterator>& error_handler)
+bool parse_full(const std::string& source, const Parser& parser, Ast& ast, StringErrorHandler& error_handler)
 {
     auto first = source.begin();
     return parse_full(first, source.end(), parser, ast, error_handler);
