@@ -23,7 +23,7 @@ namespace ygg
 /// and a row's place by values. Read through const, however V is spelled (a reference to a mutable view too).
 template<typename V, typename F>
 concept RelationViewConcept = std::same_as<typename std::remove_cvref_t<V>::value_type, Relation<F>>
-                              && requires(const std::remove_reference_t<V>& view, std::size_t i, std::span<const Value> values) {
+                              && requires(const std::remove_cvref_t<V>& view, std::size_t i, std::span<const Value> values) {
                                      view.context();
                                      { view.columns() } -> std::same_as<std::span<const ColumnLayout>>;
                                      { view.arity() } -> std::same_as<std::size_t>;

@@ -20,7 +20,7 @@ namespace ygg
 /// theirs, and asking for them would compile their reads through the repository wherever the concept is checked; the
 /// tag gives a view both.
 template<typename V, typename F>
-concept RowViewConcept = std::same_as<typename std::remove_cvref_t<V>::value_type, Row<F>> && requires(const std::remove_reference_t<V>& view, std::size_t i) {
+concept RowViewConcept = std::same_as<typename std::remove_cvref_t<V>::value_type, Row<F>> && requires(const std::remove_cvref_t<V>& view, std::size_t i) {
     view.context();
     { view.value(i) } -> std::same_as<Value>;
 };

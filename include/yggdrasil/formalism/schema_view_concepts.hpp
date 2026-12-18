@@ -16,7 +16,7 @@ namespace ygg
 /// Whether V is the view of a Schema (interned, a builder's, a record's: its tag is Schema): its column types, as every
 /// key of row pools gives them (column_types()). Read through const, however V is spelled.
 template<typename V>
-concept SchemaViewConcept = std::same_as<typename std::remove_cvref_t<V>::value_type, Schema> && requires(const std::remove_reference_t<V>& view) {
+concept SchemaViewConcept = std::same_as<typename std::remove_cvref_t<V>::value_type, Schema> && requires(const std::remove_cvref_t<V>& view) {
     view.context();
     { view.column_types() } -> std::ranges::random_access_range;
     { view.column_types() } -> std::ranges::random_access_range;

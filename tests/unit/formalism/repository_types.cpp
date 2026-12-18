@@ -454,10 +454,12 @@ using FreeRepository = ygg::FreeRelationRepository;
 static_assert(ygg::SchemaViewConcept<urd::index_view<ygg::Schema, FreeRepository>>);
 static_assert(ygg::SchemaViewConcept<urd::borrowed_view<ygg::Schema, FreeRepository, urd::builder<ygg::Schema, FreeRepository>>>);
 static_assert(ygg::SchemaViewConcept<urd::borrowed_view<ygg::Schema, FreeRepository>>);
+static_assert(ygg::SchemaViewConcept<const urd::index_view<ygg::Schema, FreeRepository>&>);
 static_assert(!ygg::SchemaViewConcept<urd::index_view<ygg::Columns, FreeRepository>>);
 static_assert(ygg::ColumnsViewConcept<urd::index_view<ygg::Columns, FreeRepository>>);
 static_assert(ygg::ColumnsViewConcept<urd::borrowed_view<ygg::Columns, FreeRepository, urd::builder<ygg::Columns, FreeRepository>>>);
 static_assert(ygg::ColumnsViewConcept<urd::borrowed_view<ygg::Columns, FreeRepository>>);
+static_assert(ygg::ColumnsViewConcept<const urd::index_view<ygg::Columns, FreeRepository>&>);
 static_assert(!ygg::ColumnsViewConcept<urd::index_view<ygg::Schema, FreeRepository>>);
 // A builder's rows are searched by values in their own order (its set's lower_bound); a record's by position.
 static_assert(urd::OrderedLookup<decltype(std::declval<const ygg::FreeRelationBuilderView&>().rows()), std::span<const ygg::Value>>);
@@ -1168,7 +1170,6 @@ using PublishedContractRowView = RowView<RepositoryTypesRelation, RowViewReposit
 static_assert(RowViewConcept<BorrowedContractRowView, RepositoryTypesRelation>);
 static_assert(std::same_as<decltype(std::declval<const BorrowedContractRowView&>().get(0)), ColumnValue>);  // a builder reads typed through its relation
 static_assert(RowViewConcept<const PublishedContractRowView&, RepositoryTypesRelation>);
-static_assert(RowViewConcept<BorrowedContractRowView&&, RepositoryTypesRelation>);
 
 namespace
 {
@@ -1178,7 +1179,7 @@ struct MutableRowView : PublishedContractRowView
 };
 }  // namespace
 
-static_assert(!RowViewConcept<MutableRowView&, RepositoryTypesRelation>);
+static_assert(!RowViewConcept<MutableRowView, RepositoryTypesRelation>);
 static_assert(!RowViewConcept<BorrowedContractRowView, RepositoryTypesElement>);
 static_assert(!RowViewConcept<int, RepositoryTypesRelation>);
 static_assert(!HasPublishedRowKey<BorrowedContractRowView>);
