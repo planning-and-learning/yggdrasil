@@ -38,6 +38,7 @@ target_link_libraries(formalism_repository_concurrent PRIVATE Threads::Threads)
 
 add_yggdrasil_gtest(core_buffers "core/buffers.cpp")
 add_yggdrasil_gtest(core_closed_interval "core/closed_interval.cpp")
+add_yggdrasil_gtest(core_interval "core/interval.cpp")
 add_yggdrasil_gtest(core_core "core/core.cpp")
 add_yggdrasil_gtest(core_family "core/family.cpp")
 add_yggdrasil_gtest(core_index_sequence "core/index_sequence.cpp")

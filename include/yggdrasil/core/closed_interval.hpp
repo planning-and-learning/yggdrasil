@@ -5,6 +5,7 @@
 #define YGG_CORE_CLOSED_INTERVAL_HPP_
 
 #include <boost/numeric/interval.hpp>
+#include <optional>
 #include <ostream>
 #include <tuple>
 #include <type_traits>
@@ -80,6 +81,14 @@ public:
      */
 
     friend bool empty(const ClosedInterval& x) noexcept { return boost::numeric::empty(x.m_interval); }
+
+    /// Its one value where it holds only it (equal bounds); none otherwise.
+    friend std::optional<A> point(const ClosedInterval& x) noexcept
+    {
+        if (empty(x) || lower(x) != upper(x))
+            return std::nullopt;
+        return lower(x);
+    }
 
     /**
      * Getters
