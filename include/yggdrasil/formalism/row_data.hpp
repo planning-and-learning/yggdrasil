@@ -11,8 +11,8 @@
 #include <concepts>
 #include <cstddef>
 #include <ranges>
-#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/equal_to.hpp>
+#include <urd/elements/flat_containers.hpp>
 #include <urd/elements/hash.hpp>
 #include <urd/elements/packed_row.hpp>
 #include <urd/repr/containers/schema_rows.hpp>
@@ -77,14 +77,9 @@ struct data<ygg::Row<F>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    /// Its relation is a key part (urd::key_part): its key reads it (its first part), it selects its slot, and a lookup
-    /// by identity writes it.
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"relation", &data::relation, urd::key_part>, urd::field<"values", &data::values>> {}; }
-
-    /// Its relation and its values, as its builder's (all its fields): rows of two relations may hold the same values. The
-    /// slot its relation selects deduplicates by the values alone (RelationRepository: prehashed_values).
-    static constexpr auto identifying_members() noexcept { return urd::Members<&data::relation, &data::values> {}; }
+    /// Both identify it (rows of two relations may hold the same values); its relation is its key's first part and selects
+    /// its slot, which deduplicates by the values alone (RelationRepository: prehashed_values).
+    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &data::relation>, urd::field<"values", &data::values>> {}; }
 
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
 

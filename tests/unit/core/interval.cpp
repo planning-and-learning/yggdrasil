@@ -1,8 +1,9 @@
 // Copyright (C) 2026 Dominik Drexler
 // SPDX-License-Identifier: AGPL-3.0-only
 
-#include "yggdrasil/core/closed_interval.hpp"
 #include "yggdrasil/core/interval.hpp"
+
+#include "yggdrasil/core/closed_interval.hpp"
 
 #include <fmt/format.h>
 #include <gtest/gtest.h>
