@@ -4,11 +4,13 @@
 #ifndef YGG_CORE_INTERVAL_HPP_
 #define YGG_CORE_INTERVAL_HPP_
 
+#include "yggdrasil/formatting/without_format_spec.hpp"
+
 #include <compare>
 #include <concepts>
+#include <fmt/format.h>
 #include <limits>
 #include <optional>
-#include <ostream>
 #include <string_view>
 #include <urd/elements/concepts.hpp>
 
@@ -95,10 +97,14 @@ struct Interval
     static constexpr auto cista_members() noexcept { return urd::cista_members_of<Interval>(); }
 };
 
-template<std::floating_point A>
-inline std::ostream& operator<<(std::ostream& out, const Interval<A>& element)
-{ return out << (element.min.strict ? "(" : "[") << element.min.value << "," << element.max.value << (element.max.strict ? ")" : "]"); }
-
 }  // namespace ygg
+
+/// [min,max], each end ( or ) where its bound is strict.
+template<std::floating_point A>
+struct fmt::formatter<ygg::Interval<A>, char> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const ygg::Interval<A>& value, fmt::format_context& ctx) const
+    { return fmt::format_to(ctx.out(), "{}{},{}{}", value.min.strict ? '(' : '[', value.min.value, value.max.value, value.max.strict ? ')' : ']'); }
+};
 
 #endif

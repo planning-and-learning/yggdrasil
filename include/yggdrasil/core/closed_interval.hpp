@@ -4,9 +4,11 @@
 #ifndef YGG_CORE_CLOSED_INTERVAL_HPP_
 #define YGG_CORE_CLOSED_INTERVAL_HPP_
 
+#include "yggdrasil/formatting/without_format_spec.hpp"
+
 #include <boost/numeric/interval.hpp>
+#include <fmt/format.h>
 #include <optional>
-#include <ostream>
 #include <tuple>
 #include <type_traits>
 #include <urd/elements/concepts.hpp>
@@ -115,21 +117,19 @@ private:
 
 static_assert(sizeof(ClosedInterval<double>) == 2 * sizeof(double));
 
-/**
- * Pretty printing
- */
-
-template<std::floating_point A>
-inline std::ostream& operator<<(std::ostream& out, const ClosedInterval<A>& element)
-{
-    if (empty(element))
-        return out << "[]";
-
-    out << "[" << lower(element) << "," << upper(element) << "]";
-    return out;
-}
-
 }  // namespace ygg
+
+/// [lower,upper], or [] where empty.
+template<std::floating_point A>
+struct fmt::formatter<ygg::ClosedInterval<A>, char> : ygg::without_format_spec
+{
+    fmt::format_context::iterator format(const ygg::ClosedInterval<A>& value, fmt::format_context& ctx) const
+    {
+        if (empty(value))
+            return fmt::format_to(ctx.out(), "[]");
+        return fmt::format_to(ctx.out(), "[{},{}]", lower(value), upper(value));
+    }
+};
 
 /// An interval holds its two bounds and owns no memory.
 template<std::floating_point A>

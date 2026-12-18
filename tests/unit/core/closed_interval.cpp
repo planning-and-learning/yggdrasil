@@ -3,8 +3,8 @@
 
 #include "yggdrasil/core/closed_interval.hpp"
 
+#include <fmt/format.h>
 #include <gtest/gtest.h>
-#include <sstream>
 #include <tuple>
 
 namespace ygg::tests
@@ -35,9 +35,7 @@ TEST(YggdrasilTests, CommonClosedIntervalProvidesBasicIntervalOperations)
 
     EXPECT_EQ(first.normalized(), std::make_tuple(false, 1.0, 3.0));
 
-    auto out = std::ostringstream();
-    out << first;
-    EXPECT_EQ(out.str(), "[1,3]");
+    EXPECT_EQ(fmt::format("{}", first), "[1,3]");
 }
 
 TEST(YggdrasilTests, CommonClosedIntervalCanonicalizesEmptyIdentityMembers)
@@ -50,9 +48,7 @@ TEST(YggdrasilTests, CommonClosedIntervalCanonicalizesEmptyIdentityMembers)
     EXPECT_FALSE(contains(first, 0.0));
     EXPECT_EQ(first.normalized(), std::make_tuple(true, 0.0, 0.0));
 
-    auto out = std::ostringstream();
-    out << first;
-    EXPECT_EQ(out.str(), "[]");
+    EXPECT_EQ(fmt::format("{}", first), "[]");
 }
 
 }  // namespace ygg::tests

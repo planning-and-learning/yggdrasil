@@ -4,9 +4,9 @@
 #include "yggdrasil/core/closed_interval.hpp"
 #include "yggdrasil/core/interval.hpp"
 
+#include <fmt/format.h>
 #include <gtest/gtest.h>
 #include <limits>
-#include <sstream>
 
 namespace ygg::tests
 {
@@ -29,9 +29,7 @@ TEST(YggdrasilTests, IntervalExcludesStrictEnds)
     EXPECT_TRUE(empty(I { B { 2.0, true }, B { 2.0, false } }));
     EXPECT_FALSE(point(open).has_value());
 
-    auto out = std::ostringstream();
-    out << I { B { 1.0, false }, B { 3.0, true } };
-    EXPECT_EQ(out.str(), "[1,3)");
+    EXPECT_EQ(fmt::format("{}", I { B { 1.0, false }, B { 3.0, true } }), "[1,3)");
 }
 
 TEST(YggdrasilTests, IntervalIntersectsByTighterEnds)
