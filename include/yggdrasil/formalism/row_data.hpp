@@ -79,9 +79,7 @@ struct data<ygg::Row<F>>
 
     /// Both identify it (rows of two relations may hold the same values); its relation is its key's first part and selects
     /// its slot, which deduplicates by the values alone (RelationRepository: prehashed_values).
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"relation", &data::relation>, urd::field<"values", &data::values>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"relation", &data::relation>, urd::field<"values", &data::values>>;
 
     /// Its whole key (urd::key_t<Row<F>>): the relation it lies in, then its number there.
     [[nodiscard]] urd::key<F, ygg::Row<F>> key() const noexcept { return urd::key<F, ygg::Row<F>>(relation, index); }

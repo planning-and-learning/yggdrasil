@@ -45,8 +45,9 @@ void prepare_for_insert(const Repository& repository, urd::data<Relation<F>>& re
     ygg::canonicalize(relation, repository);
     // ponytail: an assert, not a throw: O(rows) per insert (user). Catches ids beyond the pool (e.g. of another
     // repository), not an id that happens to exist in both.
-    assert(std::ranges::all_of(relation.rows, [&](urd::key<F, Row<F>> key) { return urd::get<F>(key) == relation.pool && repository.owner(key) != nullptr; })
-           && "Repository: a relation's rows must be rows of its pool here.");
+    assert(
+        std::ranges::all_of(relation.rows, [&](urd::key<F, Row<F>> key) { return key.template get<F>() == relation.pool && repository.owner(key) != nullptr; })
+        && "Repository: a relation's rows must be rows of its pool here.");
 }
 
 // A Schema and a row are canonical as they are written (their order is their meaning): inserted as they are, by the

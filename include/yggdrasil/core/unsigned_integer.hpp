@@ -29,7 +29,7 @@ struct UnsignedInteger
 
     friend constexpr auto operator<=>(const UnsignedInteger&, const UnsignedInteger&) = default;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&UnsignedInteger::value> {}; }
+    using identifying_members = urd::Members<&UnsignedInteger::value>;
 
     static constexpr auto cista_members() noexcept { return urd::Members<&UnsignedInteger::value> {}; }
 };

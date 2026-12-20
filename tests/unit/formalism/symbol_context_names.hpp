@@ -40,9 +40,7 @@ struct urd::data<ygg::tests::symbol_context::Name>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"value", &data::value>>;
 
     [[nodiscard]] urd::key<ygg::tests::symbol_context::Name> key() const noexcept { return urd::key<ygg::tests::symbol_context::Name>(index); }
 };

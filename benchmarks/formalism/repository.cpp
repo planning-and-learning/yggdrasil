@@ -58,9 +58,7 @@ struct data<ygg::benchmarks::TrivialSymbol>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"value", &data::value>>;
 
     [[nodiscard]] urd::key<ygg::benchmarks::TrivialSymbol> key() const noexcept { return urd::key<ygg::benchmarks::TrivialSymbol>(index); }
 };
@@ -92,9 +90,7 @@ struct data<ygg::benchmarks::Relation>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"lane", &data::lane>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"lane", &data::lane>>;
 
     [[nodiscard]] urd::key<ygg::benchmarks::Relation> key() const noexcept { return urd::key<ygg::benchmarks::Relation>(index); }
 };
@@ -131,9 +127,7 @@ struct data<ygg::benchmarks::SerializedSymbol>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"values", &data::values>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"values", &data::values>>;
 
     [[nodiscard]] urd::key<ygg::benchmarks::SerializedSymbol> key() const noexcept { return urd::key<ygg::benchmarks::SerializedSymbol>(index); }
 };

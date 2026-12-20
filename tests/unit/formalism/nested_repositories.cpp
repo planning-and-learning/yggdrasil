@@ -57,9 +57,7 @@ struct urd::data<Name>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"value", &data::value>>;
 
     [[nodiscard]] urd::key<Name> key() const noexcept { return urd::key<Name>(index); }
 };
@@ -80,9 +78,7 @@ struct urd::data<Tag>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &data::name>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"name", &data::name>>;
 
     [[nodiscard]] urd::key<Tag> key() const noexcept { return urd::key<Tag>(index); }
 };
@@ -103,9 +99,7 @@ struct urd::data<Item>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"tag", &data::tag>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"tag", &data::tag>>;
 
     [[nodiscard]] urd::key<Item> key() const noexcept { return urd::key<Item>(index); }
 };
@@ -369,7 +363,7 @@ struct urd::builder<Name, C>
     urd::key<Name> index;
     int value {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
+    using fields = urd::Fields<urd::field<"value", &builder::value>>;
 };
 
 template<typename C>
@@ -378,7 +372,7 @@ struct urd::builder<Tag, C>
     urd::key<Tag> index;
     urd::child<Name, C> name;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"name", &builder::name>> {}; }
+    using fields = urd::Fields<urd::field<"name", &builder::name>>;
 };
 
 template<typename C>
@@ -387,7 +381,7 @@ struct urd::builder<Item, C>
     urd::key<Item> index;
     urd::child<Tag, C> tag;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"tag", &builder::tag>> {}; }
+    using fields = urd::Fields<urd::field<"tag", &builder::tag>>;
 };
 
 namespace

@@ -109,7 +109,7 @@ public:
         return std::make_tuple(is_empty, is_empty ? A(0) : lower(*this), is_empty ? A(0) : upper(*this));
     }
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&ClosedInterval::normalized> {}; }
+    using identifying_members = urd::Members<&ClosedInterval::normalized>;
 
 private:
     Interval m_interval;

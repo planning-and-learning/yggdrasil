@@ -48,9 +48,7 @@ struct urd::data<Object>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"id", &data::id>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"id", &data::id>>;
 };
 
 template<typename V>
@@ -78,9 +76,7 @@ struct urd::data<Predicate>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"arity", &data::arity>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"arity", &data::arity>>;
 };
 
 template<typename V>

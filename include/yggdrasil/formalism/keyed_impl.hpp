@@ -114,10 +114,7 @@ bool HeldPart<O, P>::owns(urd::key<Ks...> key) const
 /// KeyedRepository's interning of a builder or a view (keyed.hpp), child by child (interning_impl.hpp).
 template<typename Derived>
 template<ViewThrough<Derived> V, IsBuilderStorage Storage>
-std::pair<urd::index_view<typename urd::view_kind<V>::type,
-                          typename KeyedRepository<Derived>::template Owner<typename urd::view_kind<V>::type>,
-                          key_t<typename urd::view_kind<V>::type>>,
-          bool>
+std::pair<urd::index_view<urd::view_kind_t<V>, typename KeyedRepository<Derived>::template Owner<urd::view_kind_t<V>>, key_t<urd::view_kind_t<V>>>, bool>
 KeyedRepository<Derived>::insert(const V& view, Storage& storage)
 { return detail::insert_view(static_cast<Derived&>(*this), storage, view); }
 
@@ -148,9 +145,7 @@ KeyedRepository<Derived>::find(B& built, Storage& storage, const Hints&... hints
 
 template<typename Derived>
 template<ViewThrough<Derived> V, IsBuilderStorage Storage>
-std::optional<urd::index_view<typename urd::view_kind<V>::type,
-                              typename KeyedRepository<Derived>::template Owner<typename urd::view_kind<V>::type>,
-                              key_t<typename urd::view_kind<V>::type>>>
+std::optional<urd::index_view<urd::view_kind_t<V>, typename KeyedRepository<Derived>::template Owner<urd::view_kind_t<V>>, key_t<urd::view_kind_t<V>>>>
 KeyedRepository<Derived>::find(const V& view, Storage& storage)
 { return detail::find_view(static_cast<Derived&>(*this), storage, view); }
 

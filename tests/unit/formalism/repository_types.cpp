@@ -117,9 +117,7 @@ struct data<ygg::tests::RepositoryTypesElement>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"value", &data::value>>;
 
     [[nodiscard]] urd::key<ygg::tests::RepositoryTypesElement> key() const noexcept { return urd::key<ygg::tests::RepositoryTypesElement>(index); }
 };
@@ -156,9 +154,7 @@ struct data<ygg::tests::RepositoryTypesSerializedElement>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"values", &data::values>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"values", &data::values>>;
 
     [[nodiscard]] urd::key<ygg::tests::RepositoryTypesSerializedElement> key() const noexcept
     { return urd::key<ygg::tests::RepositoryTypesSerializedElement>(index); }
@@ -190,9 +186,7 @@ struct data<ygg::tests::RepositoryTypesRelation>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"value", &data::value>>;
 
     [[nodiscard]] urd::key<ygg::tests::RepositoryTypesRelation> key() const noexcept { return urd::key<ygg::tests::RepositoryTypesRelation>(index); }
 };
@@ -229,9 +223,7 @@ struct data<ygg::tests::RepositoryTypesPackedRelation>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"value", &data::value>>;
 
     [[nodiscard]] urd::key<ygg::tests::RepositoryTypesPackedRelation> key() const noexcept
     { return urd::key<ygg::tests::RepositoryTypesPackedRelation>(index); }
@@ -269,9 +261,7 @@ struct data<ygg::formalism::Object>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"value", &data::value>>;
 
     [[nodiscard]] urd::key<ygg::formalism::Object> key() const noexcept { return urd::key<ygg::formalism::Object>(index); }
 };
@@ -293,7 +283,7 @@ struct builder<ygg::tests::RepositoryTypesElement, C>
     urd::key<ygg::tests::RepositoryTypesElement> index;
     int value {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
+    using fields = urd::Fields<urd::field<"value", &builder::value>>;
 };
 
 /// The builders of an object and of a pool key (what urd::copy draws where the target does not see them).
@@ -303,7 +293,7 @@ struct builder<ygg::formalism::Object, C>
     urd::key<ygg::formalism::Object> index;
     ygg::uint_t value {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
+    using fields = urd::Fields<urd::field<"value", &builder::value>>;
 };
 
 template<typename C>
@@ -312,7 +302,7 @@ struct builder<ygg::tests::RepositoryTypesRelation, C>
     urd::key<ygg::tests::RepositoryTypesRelation> index;
     ygg::uint_t value {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
+    using fields = urd::Fields<urd::field<"value", &builder::value>>;
 };
 
 template<typename C>
@@ -320,7 +310,7 @@ struct builder<ygg::tests::RepositoryTypesBuilderOther, C>
 {
     int value {};
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &builder::value>> {}; }
+    using fields = urd::Fields<urd::field<"value", &builder::value>>;
 };
 
 template<typename C>
@@ -329,7 +319,7 @@ struct builder<ygg::tests::RepositoryTypesCheckout, C>
     int id {};
     urd::Store<urd::sequence<int>, urd::contiguous> values;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"id", &builder::id>, urd::field<"values", &builder::values>> {}; }
+    using fields = urd::Fields<urd::field<"id", &builder::id>, urd::field<"values", &builder::values>>;
 };
 
 template<>
@@ -347,9 +337,7 @@ struct data<ygg::tests::RepositoryTypesBuilderOther>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"value", &data::value>>;
 };
 
 template<typename V>
@@ -378,9 +366,7 @@ struct data<ygg::tests::RepositoryTypesCheckout>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"id", &data::id>, urd::field<"values", &data::values>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"id", &data::id>, urd::field<"values", &data::values>>;
 };
 
 template<typename V>
@@ -695,7 +681,7 @@ TEST(YggdrasilTests, RowBuilderReadsItsTypesFromItsRelationInEachForm)
     EXPECT_EQ(owned.key(), stored.index());
     // Owned or packed in its slot, a row's values hash alike (urd's range hash): the slot finds it by them.
     EXPECT_EQ(urd::hash_range(owned.values), urd::Hash<ygg::PackedRow<ygg::Schema>> {}(repository[stored.index()]));
-    EXPECT_EQ(urd::get<ygg::Schema>(owned.key()), relation);
+    EXPECT_EQ(owned.key().get<ygg::Schema>(), relation);
     EXPECT_EQ(stored.type(0), ygg::type_id<bool>);
     EXPECT_EQ(stored.get<std::uint32_t>(1), 7U);
     EXPECT_THROW(static_cast<void>(stored.get<bool>()), std::invalid_argument);  // its second column is no bool
@@ -1222,7 +1208,7 @@ TEST(YggdrasilTests, CommonBorrowedRowViewReadsWithoutPublishingAndMaterializesC
 
     const auto [published, created] = repository.insert(content);
     ASSERT_TRUE(created);
-    EXPECT_EQ(content.index, urd::get<ContractBinding>(published.index()));  // the row holds its whole key: its id written in
+    EXPECT_EQ(content.index, published.index().get<ContractBinding>());  // the row holds its whole key: its id written in
     const auto key = published.index();
     EXPECT_EQ(&published.context(), &repository);
     EXPECT_TRUE(std::ranges::equal(published.values(), borrowed.values()));

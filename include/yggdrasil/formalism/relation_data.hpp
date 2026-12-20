@@ -43,10 +43,7 @@ struct data<ygg::Relation<F>>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"pool", &data::pool>, urd::field<"layout", &data::layout>, urd::field<"rows", &data::rows>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"pool", &data::pool>, urd::field<"layout", &data::layout>, urd::field<"rows", &data::rows>>;
 
     [[nodiscard]] urd::key<ygg::Relation<F>> key() const noexcept { return urd::key<ygg::Relation<F>>(index); }
 };

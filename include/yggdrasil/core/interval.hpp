@@ -48,11 +48,11 @@ struct Bound
 
     static constexpr std::string_view name = "Bound";
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &Bound::value>, urd::field<"strict", &Bound::strict>> {}; }
+    using fields = urd::Fields<urd::field<"value", &Bound::value>, urd::field<"strict", &Bound::strict>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
+    using identifying_members = typename fields::members;
 
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<Bound>(); }
+    static constexpr auto cista_members() noexcept { return typename fields::members {}; }
 };
 
 /// The values at least `min` and at most `max`, each end excluded where its bound is strict; every value by default.
@@ -90,11 +90,11 @@ struct Interval
 
     static constexpr std::string_view name = "Interval";
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"min", &Interval::min>, urd::field<"max", &Interval::max>> {}; }
+    using fields = urd::Fields<urd::field<"min", &Interval::min>, urd::field<"max", &Interval::max>>;
 
-    static constexpr auto identifying_members() noexcept { return urd::members_of(fields()); }
+    using identifying_members = typename fields::members;
 
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<Interval>(); }
+    static constexpr auto cista_members() noexcept { return typename fields::members {}; }
 };
 
 }  // namespace ygg

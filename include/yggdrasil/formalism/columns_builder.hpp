@@ -21,7 +21,7 @@ struct builder<ygg::Columns, C>
     urd::key<ygg::Columns> index;
     urd::Store<urd::sequence<ygg::ColumnLayout>, urd::contiguous> values;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"values", &builder::values>> {}; }
+    using fields = urd::Fields<urd::field<"values", &builder::values>>;
 };
 
 }  // namespace urd

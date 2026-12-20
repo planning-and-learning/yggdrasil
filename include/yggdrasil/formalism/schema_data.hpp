@@ -31,9 +31,7 @@ struct data<ygg::Schema>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"column_types", &data::column_types>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"column_types", &data::column_types>>;
 
     [[nodiscard]] urd::key<ygg::Schema> key() const noexcept { return urd::key<ygg::Schema>(index); }
 };

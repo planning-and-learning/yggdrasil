@@ -75,9 +75,7 @@ struct urd::data<Member>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"group", &data::group>, urd::field<"weight", &data::weight>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"group", &data::group>, urd::field<"weight", &data::weight>>;
 
     /// Its whole key: its group, then its number there.
     [[nodiscard]] urd::key<Group, Member> key() const noexcept { return urd::key<Group, Member>(group, index); }
@@ -198,8 +196,8 @@ TEST(KeyLookup, AKeyOfTwoPartsFoldsThroughItsNestedContainers)
     const auto first = groups->insert(urd::index<Group>(3), 5);
     const auto second = groups->insert(urd::index<Group>(3), 8);
     const auto other = groups->insert(urd::index<Group>(0), 13);
-    EXPECT_EQ(urd::get<Member>(second), urd::index<Member>(1));  // numbered densely in its group
-    EXPECT_EQ(urd::get<Member>(other), urd::index<Member>(0));
+    EXPECT_EQ(second.get<Member>(), urd::index<Member>(1));  // numbered densely in its group
+    EXPECT_EQ(other.get<Member>(), urd::index<Member>(0));
 
     EXPECT_EQ((*groups)[first]->weight, 5);
     EXPECT_EQ((*groups)[second]->weight, 8);
@@ -214,7 +212,7 @@ TEST(KeyLookup, AKeyOfTwoPartsFoldsThroughItsNestedContainers)
     EXPECT_EQ(&*child[second], &*(*groups)[second]);
     EXPECT_EQ(child.insert(urd::index<Group>(3), 8), second);  // the parent's member, found through the chain
     const auto third = child.insert(urd::index<Group>(3), 21);
-    EXPECT_EQ(urd::get<Member>(third), urd::index<Member>(2));
+    EXPECT_EQ(third.get<Member>(), urd::index<Member>(2));
     EXPECT_EQ(child[third]->weight, 21);
     EXPECT_EQ(&*child[first], &*(*groups)[first]);  // the parent's records, in place, through the child's own pool
     EXPECT_EQ(child.at(third)->weight, 21);
@@ -246,13 +244,13 @@ TEST(KeyLookup, ARowIsInternedFromItsBuilderAndReadByItsKey)
     EXPECT_FALSE(repository.find(built, storage).has_value());
     const auto [stored, created] = repository.insert(built, storage);
     EXPECT_TRUE(created);
-    EXPECT_EQ(built.index, urd::get<ygg::Row<ygg::Schema>>(stored.index()));  // its builder given its key's last part
-    EXPECT_EQ(repository.insert(built, storage), std::pair(stored, false));   // deduplicated in its slot
+    EXPECT_EQ(built.index, stored.index().get<ygg::Row<ygg::Schema>>());     // its builder given its key's last part
+    EXPECT_EQ(repository.insert(built, storage), std::pair(stored, false));  // deduplicated in its slot
     built.index = {};
     const auto found = repository.find(built, storage);  // its relation, its key member, selects the slot
     ASSERT_TRUE(found.has_value());
     EXPECT_EQ(found.value(), stored);
-    EXPECT_EQ(built.index, urd::get<ygg::Row<ygg::Schema>>(stored.index()));
+    EXPECT_EQ(built.index, stored.index().get<ygg::Row<ygg::Schema>>());
 
     // The stored form, by its key: its values packed in its slot.
     const auto row = repository[stored.index()];
@@ -300,7 +298,7 @@ TEST(KeyLookup, ARowIsInternedFromItsBuilderAndReadByItsKey)
     built.values[0] = ygg::encode(std::uint64_t { 8 }, ygg::type_id<std::uint32_t>);
     const auto [own, own_created] = child.insert(built, storage);
     EXPECT_TRUE(own_created);
-    EXPECT_EQ(urd::get<ygg::Row<ygg::Schema>>(own.index()), urd::index<ygg::Row<ygg::Schema>>(2));  // after the parent's two
+    EXPECT_EQ(own.index().get<ygg::Row<ygg::Schema>>(), urd::index<ygg::Row<ygg::Schema>>(2));  // after the parent's two
     EXPECT_EQ(child[own.index()][0], ygg::encode(std::uint64_t { 8 }, ygg::type_id<std::uint32_t>));
     EXPECT_EQ(child[stored.index()][0], row[0]);
     EXPECT_FALSE(repository.find(built, storage).has_value());  // the parent knows nothing of it

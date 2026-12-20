@@ -17,7 +17,7 @@ struct DictionaryEntity
 {
     int value;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&DictionaryEntity::value> {}; }
+    using identifying_members = urd::Members<&DictionaryEntity::value>;
 };
 
 template<typename Archive>

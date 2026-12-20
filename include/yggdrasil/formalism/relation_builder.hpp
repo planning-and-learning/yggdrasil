@@ -95,8 +95,7 @@ struct builder<ygg::Relation<F>, C>
     urd::child<ygg::Columns, C> layout;
     ygg::RowSet<F, C> rows;
 
-    static constexpr auto fields() noexcept
-    { return urd::Fields<urd::field<"pool", &builder::pool>, urd::field<"layout", &builder::layout>, urd::field<"rows", &builder::rows>> {}; }
+    using fields = urd::Fields<urd::field<"pool", &builder::pool>, urd::field<"layout", &builder::layout>, urd::field<"rows", &builder::rows>>;
 
     /// Empties it and gives it the pool `pool` and these columns (validated), interned into `repository`, through which
     /// its rows are then ordered.

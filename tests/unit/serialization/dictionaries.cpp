@@ -56,7 +56,7 @@ struct NestedEntity
     std::optional<DictionaryEntity> absent;
     urd::Store<urd::sequence<int>> numbers;
 
-    static constexpr auto identifying_members() noexcept { return urd::Members<&NestedEntity::id> {}; }
+    using identifying_members = urd::Members<&NestedEntity::id>;
 };
 
 template<typename Archive>

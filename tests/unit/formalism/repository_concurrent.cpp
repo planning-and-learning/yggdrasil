@@ -77,9 +77,7 @@ struct data<ygg::tests::ConcurrentElement>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"value", &data::value>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"value", &data::value>>;
 
     [[nodiscard]] urd::key<ygg::tests::ConcurrentElement> key() const noexcept { return urd::key<ygg::tests::ConcurrentElement>(index); }
 };
@@ -111,9 +109,7 @@ struct data<ygg::tests::ConcurrentRelation<Width>>
         return true;
     }
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"lane", &data::lane>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"lane", &data::lane>>;
 
     [[nodiscard]] urd::key<ygg::tests::ConcurrentRelation<Width>> key() const noexcept { return urd::key<ygg::tests::ConcurrentRelation<Width>>(index); }
 };
@@ -150,9 +146,7 @@ struct data<ygg::tests::ConcurrentSerializedElement>
     data& operator=(data&& other) = default;
     ~data() = default;
 
-    static constexpr auto fields() noexcept { return urd::Fields<urd::field<"values", &data::values>> {}; }
-
-    static constexpr auto cista_members() noexcept { return urd::cista_members_of<data>(); }
+    using fields = urd::Fields<urd::field<"values", &data::values>>;
 
     [[nodiscard]] urd::key<ygg::tests::ConcurrentSerializedElement> key() const noexcept { return urd::key<ygg::tests::ConcurrentSerializedElement>(index); }
 };

@@ -541,13 +541,11 @@ public:
     /// Interns a view of a record of its kinds as it reads it (what a child resolves to): an interned one is checked
     /// to be its own, a builder's is interned as that builder. Defined in keyed_impl.hpp, as insert(builder, storage).
     template<ViewThrough<Derived> V, IsBuilderStorage Storage>
-    std::pair<urd::index_view<typename urd::view_kind<V>::type, Owner<typename urd::view_kind<V>::type>, key_t<typename urd::view_kind<V>::type>>, bool>
-    insert(const V& view, Storage& storage);
+    std::pair<urd::index_view<urd::view_kind_t<V>, Owner<urd::view_kind_t<V>>, key_t<urd::view_kind_t<V>>>, bool> insert(const V& view, Storage& storage);
 
     /// Finds the record a view reads, inserting nothing, likewise.
     template<ViewThrough<Derived> V, IsBuilderStorage Storage>
-    std::optional<urd::index_view<typename urd::view_kind<V>::type, Owner<typename urd::view_kind<V>::type>, key_t<typename urd::view_kind<V>::type>>>
-    find(const V& view, Storage& storage);
+    std::optional<urd::index_view<urd::view_kind_t<V>, Owner<urd::view_kind_t<V>>, key_t<urd::view_kind_t<V>>>> find(const V& view, Storage& storage);
 
     /// Stores a record where no layer holds it, through the one part that holds its kind and is written into (chosen at
     /// compile time, as for reading: one of its own stores, or a repository it nests non-const, at any depth), prepared
