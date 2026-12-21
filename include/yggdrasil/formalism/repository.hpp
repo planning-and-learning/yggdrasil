@@ -14,12 +14,14 @@
 
 #include <array>
 #include <boost/mp11.hpp>
+#include <concepts>
 #include <cstddef>
 #include <memory>
 #include <optional>
 #include <ranges>
 #include <span>
 #include <tuple>
+#include <type_traits>
 #include <urd/config.hpp>
 #include <urd/elements/view.hpp>
 #include <utility>
@@ -109,6 +111,23 @@ private:
     std::size_t m_layer;
     std::unique_ptr<Impl> m_impl;
 };
+
+/// A layer over `parent` that keeps it alive: the returned pointer owns the layer and shares in `parent`.
+template<typename P, typename R = std::remove_const_t<P>>
+    requires std::constructible_from<R, const R*>
+std::shared_ptr<R> layer_over(std::shared_ptr<P> parent)
+{
+    struct Layer
+    {
+        std::shared_ptr<const R> parent;
+        R repository;
+
+        explicit Layer(std::shared_ptr<const R> parent_) : parent(std::move(parent_)), repository(parent.get()) {}
+    };
+
+    auto layer = std::make_shared<Layer>(std::move(parent));
+    return std::shared_ptr<R>(layer, &layer->repository);
+}
 
 }  // namespace ygg::formalism
 

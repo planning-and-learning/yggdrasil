@@ -458,6 +458,18 @@ static_assert(!ygg::RelationViewConcept<ygg::RowView<ygg::Schema, ygg::FreeRelat
 
 /// A relation builder keeps its rows in tuple order and unique, reads as its interned record does, and interns into a
 /// record of the same rows; renaming relabels its columns, keeping its rows.
+// A layer from layer_over keeps its parent alive once no one else holds it.
+TEST(YggdrasilTests, LayerOverKeepsItsParentAlive)
+{
+    auto parent = std::make_shared<const FreeRepository>();
+    const auto watched = std::weak_ptr<const FreeRepository>(parent);
+    const auto layer = ygg::formalism::layer_over(std::move(parent));
+    EXPECT_FALSE(watched.expired());
+    EXPECT_EQ(layer->parent(), watched.lock().get());
+    const auto sublayer = ygg::formalism::layer_over(layer);
+    EXPECT_EQ(sublayer->parent(), layer.get());
+}
+
 TEST(YggdrasilTests, RelationBuilderKeepsTupleOrderAndInterns)
 {
     auto repository = ygg::FreeRelationRepository();
