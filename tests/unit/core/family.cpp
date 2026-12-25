@@ -13,6 +13,8 @@
 #include "urd/repr/records/records.hpp"
 #include "urd/repr/wrappers/layered_pool.hpp"
 
+#include <boost/mp11/list.hpp>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <gtest/gtest.h>
@@ -123,4 +125,34 @@ TEST(Family, LayersEachMemberOverItsParents)
     child.clear();
     EXPECT_FALSE(urd::contains_key(child, b));
     EXPECT_TRUE(urd::contains_key(child, a));
+}
+
+struct Red
+{
+};
+
+struct Blue
+{
+};
+
+template<typename Tag>
+using Numbers = urd::Sequence<int>;
+
+TEST(TagFamily, IsReachedByTagAndVisitsEachTagWithItsMember)
+{
+    auto family = ygg::TagFamily<Numbers, boost::mp11::mp_list<Red, Blue>>();
+    family.get(Red {}).push_back(1);
+    family.for_each_tag([](auto tag, auto& numbers) { numbers.push_back(std::same_as<decltype(tag), Red> ? 2 : 3); });
+    EXPECT_EQ(family.get(Red {}), (urd::Sequence<int> { 1, 2 }));
+    EXPECT_EQ(family.get(Blue {}), (urd::Sequence<int> { 3 }));
+
+    const auto& constant = family;
+    auto visited = std::size_t { 0 };
+    constant.for_each_tag(
+        [&](auto tag, const auto& numbers)
+        {
+            EXPECT_EQ(&constant.get(tag), &numbers);
+            ++visited;
+        });
+    EXPECT_EQ(visited, 2U);
 }

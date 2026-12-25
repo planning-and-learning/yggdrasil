@@ -108,6 +108,39 @@ public:
     { (get<Ts>().clear(), ...); }
 };
 
+template<template<typename> class F, typename Tags>
+class TagFamily;
+
+/// A Family over the tags of a list, empty types that only select: reached by a tag as an argument, get(Tag {}), which
+/// needs no `template` in generic code.
+template<template<typename> class F, typename... Tags>
+class TagFamily<F, boost::mp11::mp_list<Tags...>> : public Family<F, Tags...>
+{
+    static_assert((std::is_empty_v<Tags> && ...), "ygg::TagFamily: tags are empty types");
+
+    using Base = Family<F, Tags...>;
+
+public:
+    using Base::Base;
+
+    template<typename Tag>
+    [[nodiscard]] F<Tag>& get(Tag /*tag*/) noexcept
+    { return Base::template get<Tag>(); }
+
+    template<typename Tag>
+    [[nodiscard]] const F<Tag>& get(Tag /*tag*/) const noexcept
+    { return Base::template get<Tag>(); }
+
+    /// Calls `function` with each tag and its member, in the order of Tags.
+    template<typename Function>
+    void for_each_tag(Function function)
+    { (function(Tags {}, get(Tags {})), ...); }
+
+    template<typename Function>
+    void for_each_tag(Function function) const
+    { (function(Tags {}, get(Tags {})), ...); }
+};
+
 }  // namespace ygg
 
 #endif
