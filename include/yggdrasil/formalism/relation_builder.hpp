@@ -40,7 +40,7 @@ namespace ygg
 /// The row builders a relation builder's inserted rows are drawn from (builder::insert): a Store of slots of builders of
 /// rows (relation and values) read through C, a row's slot reused once it is erased.
 template<typename F, typename C>
-using RowRecords = urd::Store<urd::slots<urd::builder<Row<F>, C>>>;
+using RowRecords = urd::Slots<urd::builder<Row<F>, C>>;
 
 /// The order of a relation builder's rows: tuple order (TupleOrder, by their values), each row child read through the
 /// context it holds, the repository the builder's relation is initialized into (a row's key names its values only
@@ -76,7 +76,7 @@ private:
 /// keys, ordered through the repository the builder is initialized into (RowOrder). They are made by the builder's
 /// members, which have that repository: no assignment from a record's keys alone, which have no order.
 template<typename F, typename C>
-using RowSet = urd::Store<urd::multiset<urd::basic_child<Row<F>, C>>, urd::sorted, urd::unique, urd::order_by<RowOrder<F, C>>>;
+using RowSet = urd::Multiset<urd::basic_child<Row<F>, C>, urd::sorted, urd::unique, urd::order_by<RowOrder<F, C>>>;
 }  // namespace ygg
 
 namespace urd
@@ -183,7 +183,7 @@ private:
     /// Gives it these columns, interned into `repository` (which checks them: prepare_for_insert).
     void assign_columns(C& repository, std::span<const ygg::ColumnLayout> layouts)
     {
-        auto record = urd::data<ygg::Columns>(urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat>(layouts.begin(), layouts.end()));
+        auto record = urd::data<ygg::Columns>(urd::Sequence<ygg::ColumnLayout, urd::flat>(layouts.begin(), layouts.end()));
         layout = repository.insert(record).first.index();
     }
 };

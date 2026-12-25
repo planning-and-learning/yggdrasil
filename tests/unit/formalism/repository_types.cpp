@@ -125,11 +125,7 @@ struct data<ygg::tests::RepositoryTypesElement>
 template<typename V>
 struct view_mixin<ygg::tests::RepositoryTypesElement, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) value() const { return self().template member<&urd::record_of<V>::value>(); }
+    [[nodiscard]] decltype(auto) value() const { return member<&record_of<V>::value>(*this); }
 
     /// As a key of row pools, its rows' column types: those its record stores.
     [[nodiscard]] ygg::UniformColumnTypes column_types() const
@@ -142,11 +138,11 @@ template<>
 struct data<ygg::tests::RepositoryTypesSerializedElement>
 {
     urd::key<ygg::tests::RepositoryTypesSerializedElement> index;
-    urd::Store<urd::sequence<urd::index<ygg::tests::RepositoryTypesElement>>, urd::flat> values;
+    urd::Sequence<urd::index<ygg::tests::RepositoryTypesElement>, urd::flat> values;
 
     data() = default;
 
-    explicit data(urd::Store<urd::sequence<urd::index<ygg::tests::RepositoryTypesElement>>, urd::flat> values_) : index(), values(std::move(values_)) {}
+    explicit data(urd::Sequence<urd::index<ygg::tests::RepositoryTypesElement>, urd::flat> values_) : index(), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -163,11 +159,7 @@ struct data<ygg::tests::RepositoryTypesSerializedElement>
 template<typename V>
 struct view_mixin<ygg::tests::RepositoryTypesSerializedElement, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) values() const { return self().template member<&urd::record_of<V>::values>(); }
+    [[nodiscard]] decltype(auto) values() const { return member<&record_of<V>::values>(*this); }
 };
 
 template<>
@@ -194,11 +186,7 @@ struct data<ygg::tests::RepositoryTypesRelation>
 template<typename V>
 struct view_mixin<ygg::tests::RepositoryTypesRelation, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) value() const { return self().template member<&urd::record_of<V>::value>(); }
+    [[nodiscard]] decltype(auto) value() const { return member<&record_of<V>::value>(*this); }
 
     /// As a key of row pools, its rows' column types: those its record stores.
     [[nodiscard]] ygg::UniformColumnTypes column_types() const
@@ -232,11 +220,7 @@ struct data<ygg::tests::RepositoryTypesPackedRelation>
 template<typename V>
 struct view_mixin<ygg::tests::RepositoryTypesPackedRelation, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) value() const { return self().template member<&urd::record_of<V>::value>(); }
+    [[nodiscard]] decltype(auto) value() const { return member<&record_of<V>::value>(*this); }
 
     /// As a key of row pools, its rows' column types: those its record stores.
     [[nodiscard]] ygg::UniformColumnTypes column_types() const
@@ -269,11 +253,7 @@ struct data<ygg::formalism::Object>
 template<typename V>
 struct view_mixin<ygg::formalism::Object, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) value() const { return self().template member<&urd::record_of<V>::value>(); }
+    [[nodiscard]] decltype(auto) value() const { return member<&record_of<V>::value>(*this); }
 };
 
 /// The builders of the storage tests' records: their records' members, each in its built form (no children).
@@ -317,7 +297,7 @@ template<typename C>
 struct builder<ygg::tests::RepositoryTypesCheckout, C>
 {
     int id {};
-    urd::Store<urd::sequence<int>, urd::contiguous> values;
+    urd::Sequence<int, urd::contiguous> values;
 
     using fields = urd::Fields<urd::field<"id", &builder::id>, urd::field<"values", &builder::values>>;
 };
@@ -343,22 +323,18 @@ struct data<ygg::tests::RepositoryTypesBuilderOther>
 template<typename V>
 struct view_mixin<ygg::tests::RepositoryTypesBuilderOther, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) value() const { return self().template member<&urd::record_of<V>::value>(); }
+    [[nodiscard]] decltype(auto) value() const { return member<&record_of<V>::value>(*this); }
 };
 
 template<>
 struct data<ygg::tests::RepositoryTypesCheckout>
 {
     int id = 0;
-    urd::Store<urd::sequence<int>, urd::contiguous> values;
+    urd::Sequence<int, urd::contiguous> values;
 
     data() = default;
 
-    data(int id_, urd::Store<urd::sequence<int>, urd::contiguous> values_) : id(id_), values(std::move(values_)) {}
+    data(int id_, urd::Sequence<int, urd::contiguous> values_) : id(id_), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -372,13 +348,9 @@ struct data<ygg::tests::RepositoryTypesCheckout>
 template<typename V>
 struct view_mixin<ygg::tests::RepositoryTypesCheckout, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
+    [[nodiscard]] decltype(auto) id() const { return member<&record_of<V>::id>(*this); }
 
-public:
-    [[nodiscard]] decltype(auto) id() const { return self().template member<&urd::record_of<V>::id>(); }
-
-    [[nodiscard]] decltype(auto) values() const { return self().template member<&urd::record_of<V>::values>(); }
+    [[nodiscard]] decltype(auto) values() const { return member<&record_of<V>::values>(*this); }
 };
 
 }  // namespace urd
@@ -400,19 +372,19 @@ template<typename F>
 struct Bound
 {
     urd::index<F> relation;
-    urd::Store<urd::sequence<ygg::Value>, urd::flat> values;
+    urd::Sequence<ygg::Value, urd::flat> values;
 };
 
 template<typename F>
-Bound<F> make_bound(urd::index<F> relation, const urd::Store<urd::sequence<ygg::Value>, urd::flat>& values)
-{ return { relation, urd::Store<urd::sequence<ygg::Value>, urd::flat>(values.begin(), values.end()) }; }
+Bound<F> make_bound(urd::index<F> relation, const urd::Sequence<ygg::Value, urd::flat>& values)
+{ return { relation, urd::Sequence<ygg::Value, urd::flat>(values.begin(), values.end()) }; }
 
 /// The row of `bound` stored where no layer holds it (the repository's one insert: under its relation): its view, and
 /// whether it was stored now.
 template<typename F, typename Repository>
 std::pair<RowView<F, Repository>, bool> insert_bound(Repository& repository, const Bound<F>& bound)
 {
-    auto content = urd::data<Row<F>>(bound.relation, urd::Store<urd::sequence<ygg::Value>, urd::flat>(bound.values.begin(), bound.values.end()));
+    auto content = urd::data<Row<F>>(bound.relation, urd::Sequence<ygg::Value, urd::flat>(bound.values.begin(), bound.values.end()));
     return repository.insert(content);
 }
 
@@ -420,7 +392,7 @@ std::pair<RowView<F, Repository>, bool> insert_bound(Repository& repository, con
 template<typename F, typename Repository>
 bool holds_bound(const Repository& repository, const Bound<F>& bound)
 {
-    auto content = urd::data<Row<F>>(bound.relation, urd::Store<urd::sequence<ygg::Value>, urd::flat>(bound.values.begin(), bound.values.end()));
+    auto content = urd::data<Row<F>>(bound.relation, urd::Sequence<ygg::Value, urd::flat>(bound.values.begin(), bound.values.end()));
     return repository.find(content).has_value();
 }
 
@@ -429,7 +401,7 @@ bool holds_bound(const Repository& repository, const Bound<F>& bound)
 template<typename F, typename Repository>
 std::pair<RowView<F, Repository>, bool> insert_values(Repository& repository, urd::index<F> relation, std::initializer_list<ygg::Value> values)
 {
-    auto content = urd::data<Row<F>>(relation, urd::Store<urd::sequence<ygg::Value>, urd::flat>(values.begin(), values.end()));
+    auto content = urd::data<Row<F>>(relation, urd::Sequence<ygg::Value, urd::flat>(values.begin(), values.end()));
     return repository.insert(content);
 }
 }  // namespace
@@ -499,13 +471,13 @@ TEST(YggdrasilTests, RelationBuilderKeepsTupleOrderAndInterns)
     // The rows that start with a prefix, in a builder (its set searches itself) and once interned (searched from outside).
     const auto starting = [](const auto& view, ygg::Value first)
     {
-        auto seconds = urd::Store<urd::sequence<ygg::Value>>();
+        auto seconds = urd::Sequence<ygg::Value>();
         for (const auto& held : view.with_prefix(std::array { first }))
             seconds.push_back(ygg::with_values(held, [](const auto& values) { return *std::ranges::next(std::ranges::begin(values)); }));
         return seconds;
     };
-    EXPECT_EQ(starting(built, 1), (urd::Store<urd::sequence<ygg::Value>> { 5, 7 }));
-    EXPECT_EQ(starting(built, 2), (urd::Store<urd::sequence<ygg::Value>> { 1 }));
+    EXPECT_EQ(starting(built, 1), (urd::Sequence<ygg::Value> { 5, 7 }));
+    EXPECT_EQ(starting(built, 2), (urd::Sequence<ygg::Value> { 1 }));
     EXPECT_TRUE(starting(built, 3).empty());
     const auto too_long = std::array<ygg::Value, 3> { 1, 5, 0 };
     EXPECT_TRUE(built.with_prefix(too_long).empty());
@@ -513,11 +485,11 @@ TEST(YggdrasilTests, RelationBuilderKeepsTupleOrderAndInterns)
     auto storage = ygg::FreeRelationStorage();
     const auto [interned, created] = repository.insert(relation, storage);
     EXPECT_TRUE(created);
-    EXPECT_EQ(starting(interned, 1), (urd::Store<urd::sequence<ygg::Value>> { 5, 7 }));
+    EXPECT_EQ(starting(interned, 1), (urd::Sequence<ygg::Value> { 5, 7 }));
     EXPECT_TRUE(interned.with_prefix(too_long).empty());
 
     // A record of the same rows, in another order: not canonical, until the repository's one insert makes it so.
-    auto reversed = urd::Store<urd::sequence<urd::key<ygg::Schema, ygg::Row<ygg::Schema>>>, urd::flat>();
+    auto reversed = urd::Sequence<urd::key<ygg::Schema, ygg::Row<ygg::Schema>>, urd::flat>();
     for (std::size_t i = interned.rows().size(); i-- > 0;)
         reversed.push_back(interned.row(i).index());
     auto record = urd::data<ygg::Relation<ygg::Schema>>(std::get<0>(relation.pool), std::get<0>(relation.layout), std::move(reversed));
@@ -664,7 +636,7 @@ static_assert(ygg::RowViewConcept<SchemaRowBuilderView, ygg::Schema>);  // read 
 TEST(YggdrasilTests, RowBuilderReadsItsTypesFromItsRelationInEachForm)
 {
     auto repository = ygg::FreeRelationRepository();
-    auto schemas = urd::Store<urd::slots<urd::builder<ygg::Schema, ygg::FreeRelationRepository>>>();
+    auto schemas = urd::Slots<urd::builder<ygg::Schema, ygg::FreeRelationRepository>>();
     auto row = urd::builder<ygg::Row<ygg::Schema>, ygg::FreeRelationRepository>();
     auto& schema = urd::builder_of(row.relation, schemas);
     schema.column_types.push_back(ygg::type_id<bool>);
@@ -681,7 +653,7 @@ TEST(YggdrasilTests, RowBuilderReadsItsTypesFromItsRelationInEachForm)
     row.relation = relation;
     EXPECT_EQ(repository.view(row).value(0), 1U);
 
-    auto owned = urd::data<ygg::Row<ygg::Schema>>(relation, urd::Store<urd::sequence<ygg::Value>, urd::flat>(row.values.begin(), row.values.end()));
+    auto owned = urd::data<ygg::Row<ygg::Schema>>(relation, urd::Sequence<ygg::Value, urd::flat>(row.values.begin(), row.values.end()));
     const auto held = urd::resolve(owned, repository);
     EXPECT_EQ(held.type(1), ygg::type_id<std::uint32_t>);
     EXPECT_TRUE(held.get<bool>(0));
@@ -1147,7 +1119,7 @@ TEST(YggdrasilTests, CommonRowViewIdentityUsesTheOwningLayer)
     const auto key = [](const auto& row)
     {
         const auto values = row.values();
-        return std::pair(row.relation().index(), urd::Store<urd::sequence<ygg::Value>>(values.begin(), values.end()));
+        return std::pair(row.relation().index(), urd::Sequence<ygg::Value>(values.begin(), values.end()));
     };
     EXPECT_FALSE(urd::Less<> {}(key(first), key(second)));
     EXPECT_FALSE(urd::Less<> {}(key(second), key(first)));
@@ -1208,7 +1180,7 @@ TEST(YggdrasilTests, CommonBorrowedRowViewReadsWithoutPublishingAndMaterializesC
     EXPECT_EQ(&borrowed.values(), &built.values);
     EXPECT_EQ(&borrowed.context(), &repository);
     EXPECT_EQ(borrowed.value(1), 5U);  // a builder reads untyped only
-    auto content = urd::data<ContractBinding>(relation, urd::Store<urd::sequence<ygg::Value>, urd::flat>(built.values.begin(), built.values.end()));
+    auto content = urd::data<ContractBinding>(relation, urd::Sequence<ygg::Value, urd::flat>(built.values.begin(), built.values.end()));
     EXPECT_FALSE(repository.find(content).has_value());
 
     // An owned row reads typed through its relation, as the builder does.
@@ -1280,14 +1252,14 @@ TEST(YggdrasilTests, CommonRepositoryRejectsWrongArityWithoutMutation)
 
     auto repository = ContractRepository();
     const auto relation = declared<RepositoryTypesRelation>(repository, 2);
-    auto objects = urd::Store<urd::sequence<ygg::Value>, urd::flat> {};
+    auto objects = urd::Sequence<ygg::Value, urd::flat> {};
     objects.push_back(ygg::encode_value(urd::index<Object>(0)));
     objects.push_back(ygg::encode_value(urd::index<Object>(1)));
     const auto data = make_bound(relation, objects);
     const auto [view, created] = insert_bound(repository, data);
     ASSERT_TRUE(created);
 
-    auto wrong_objects = urd::Store<urd::sequence<ygg::Value>, urd::flat> {};
+    auto wrong_objects = urd::Sequence<ygg::Value, urd::flat> {};
     wrong_objects.push_back(ygg::encode_value(urd::index<Object>(0)));
     const auto wrong = make_bound(relation, wrong_objects);
     EXPECT_FALSE(holds_bound(repository, wrong));
@@ -1309,7 +1281,7 @@ TEST(YggdrasilTests, CommonRepositoryReportsOwnedMemory)
     element.value = 7;
     repository.insert(element);
 
-    auto objects = urd::Store<urd::sequence<ygg::Value>, urd::flat> {};
+    auto objects = urd::Sequence<ygg::Value, urd::flat> {};
     objects.push_back(ygg::encode_value(urd::index<Object>(0)));
     objects.push_back(ygg::encode_value(urd::index<Object>(1)));
     const auto data = make_bound(declared<RepositoryTypesRelation>(repository, 2), objects);
@@ -1443,7 +1415,7 @@ static void check_relation_membership()
     using Object = formalism::Object;
     auto root = Repository();
     const auto relation = declared<RepositoryTypesRelation>(root, 1);
-    auto objects = urd::Store<urd::sequence<ygg::Value>, urd::flat> {};
+    auto objects = urd::Sequence<ygg::Value, urd::flat> {};
     objects.push_back(ygg::encode_value(urd::index<Object>(0)));
     const auto root_view = insert_bound(root, make_bound(relation, objects)).first;
     auto child = Repository(&root);

@@ -66,11 +66,7 @@ struct data<ygg::benchmarks::TrivialSymbol>
 template<typename V>
 struct view_mixin<ygg::benchmarks::TrivialSymbol, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) value() const { return self().template member<&urd::record_of<V>::value>(); }
+    [[nodiscard]] decltype(auto) value() const { return member<&record_of<V>::value>(*this); }
 };
 
 /// A key of row pools: a lane's relation, told apart by its lane; its pool has the object columns kObjectColumns.
@@ -98,11 +94,7 @@ struct data<ygg::benchmarks::Relation>
 template<typename V>
 struct view_mixin<ygg::benchmarks::Relation, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) lane() const { return self().template member<&urd::record_of<V>::lane>(); }
+    [[nodiscard]] decltype(auto) lane() const { return member<&record_of<V>::lane>(*this); }
 
     /// As a key of row pools, its rows' column types: those its record stores.
     [[nodiscard]] ygg::UniformColumnTypes column_types() const
@@ -115,11 +107,11 @@ template<>
 struct data<ygg::benchmarks::SerializedSymbol>
 {
     urd::key<ygg::benchmarks::SerializedSymbol> index;
-    urd::Store<urd::sequence<urd::index<ygg::benchmarks::TrivialSymbol>>, urd::flat> values;
+    urd::Sequence<urd::index<ygg::benchmarks::TrivialSymbol>, urd::flat> values;
 
     data() = default;
 
-    explicit data(urd::Store<urd::sequence<urd::index<ygg::benchmarks::TrivialSymbol>>, urd::flat> values_) : index(), values(std::move(values_)) {}
+    explicit data(urd::Sequence<urd::index<ygg::benchmarks::TrivialSymbol>, urd::flat> values_) : index(), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -135,11 +127,7 @@ struct data<ygg::benchmarks::SerializedSymbol>
 template<typename V>
 struct view_mixin<ygg::benchmarks::SerializedSymbol, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) values() const { return self().template member<&urd::record_of<V>::values>(); }
+    [[nodiscard]] decltype(auto) values() const { return member<&record_of<V>::values>(*this); }
 };
 
 }
@@ -199,7 +187,7 @@ void set_key(urd::data<SerializedSymbol>& data, std::uint64_t key)
 
 urd::data<Binding> make_binding(urd::index<Relation> relation = urd::index<Relation>(0))
 {
-    auto objects = urd::Store<urd::sequence<Value>, urd::flat> {};
+    auto objects = urd::Sequence<Value, urd::flat> {};
     objects.resize(kObjectColumns.size());
     return urd::data<Binding>(relation, std::move(objects));
 }

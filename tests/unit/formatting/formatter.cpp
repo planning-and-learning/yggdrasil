@@ -31,18 +31,18 @@ TEST(YggdrasilTests, CommonToStringUsesFmtFormatting) { EXPECT_EQ(ygg::to_string
 
 TEST(YggdrasilTests, CommonToStringsFormatsRangeElements)
 {
-    const auto values = urd::Store<urd::sequence<int>> { 1, 2, 3 };
+    const auto values = urd::Sequence<int> { 1, 2, 3 };
     const auto strings = ygg::to_strings(values);
 
-    EXPECT_EQ(strings, (urd::Store<urd::sequence<std::string>> { "1", "2", "3" }));
+    EXPECT_EQ(strings, (urd::Sequence<std::string> { "1", "2", "3" }));
 }
 
 TEST(YggdrasilTests, CommonToStringsAcceptsRangeAdaptors)
 {
-    const auto values = urd::Store<urd::sequence<int>> { 1, 2, 3, 4 };
+    const auto values = urd::Sequence<int> { 1, 2, 3, 4 };
     auto even_squares = values | std::views::filter([](int value) { return value % 2 == 0; }) | std::views::transform([](int value) { return value * value; });
 
-    EXPECT_EQ(ygg::to_strings(even_squares), (urd::Store<urd::sequence<std::string>> { "4", "16" }));
+    EXPECT_EQ(ygg::to_strings(even_squares), (urd::Sequence<std::string> { "4", "16" }));
 }
 
 TEST(YggdrasilTests, CommonFormatterHandlesNullableWrappers)
@@ -71,7 +71,7 @@ TEST(YggdrasilTests, CommonCistaFormatterFormatsOptionalVectorAndVariant)
     EXPECT_EQ(fmt::format("{}", empty), "<nullopt>");
     EXPECT_EQ(fmt::format("{}", optional), "7");
 
-    auto vector = urd::Store<urd::sequence<int>, urd::flat> {};
+    auto vector = urd::Sequence<int, urd::flat> {};
     vector.emplace_back(1);
     vector.emplace_back(2);
     EXPECT_EQ(fmt::format("{}", vector), "[1, 2]");
@@ -84,11 +84,11 @@ TEST(YggdrasilTests, CommonCistaFormatterFormatsOptionalVectorAndVariant)
 
 TEST(YggdrasilTests, UrdFormatsBitsetSpan)
 {
-    const auto empty_blocks = urd::Store<urd::sequence<std::uint64_t>, urd::contiguous> { 0 };
+    const auto empty_blocks = urd::Sequence<std::uint64_t, urd::contiguous> { 0 };
     const auto empty = urd::bitset_span<const std::uint64_t>(empty_blocks.data(), 4);
     EXPECT_EQ(fmt::format("{}", empty), "{}");
 
-    const auto blocks = urd::Store<urd::sequence<std::uint64_t>, urd::contiguous> { 0b1010 };
+    const auto blocks = urd::Sequence<std::uint64_t, urd::contiguous> { 0b1010 };
     const auto value = urd::bitset_span<const std::uint64_t>(blocks.data(), 4);
 
     EXPECT_EQ(fmt::format("{}", value), "{1, 3}");

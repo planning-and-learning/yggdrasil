@@ -47,13 +47,13 @@ void bind_fields()
                                                         nanobind::arg("qualname") = nanobind::cast<std::string>(native_type.attr("__qualname__")) + ".Fields");
 }
 
-inline std::optional<urd::Store<urd::sequence<std::string>>> selected_fields(nanobind::handle native_type, nanobind::handle fields)
+inline std::optional<urd::Sequence<std::string>> selected_fields(nanobind::handle native_type, nanobind::handle fields)
 {
     if (fields.is_none())
         return std::nullopt;
     if (nanobind::isinstance<nanobind::str>(fields))
         throw nanobind::type_error("fields must be a sequence, not a string");
-    auto selected = urd::Store<urd::sequence<std::string>> {};
+    auto selected = urd::Sequence<std::string> {};
     for (const auto field : nanobind::iter(fields))
     {
         if (nanobind::isinstance<nanobind::str>(field))
@@ -108,7 +108,7 @@ void bind_native_serializer()
 }
 
 inline std::optional<boost::json::value>
-from_python_native(serialization::Dictionaries& dictionaries, nanobind::handle value, urd::Store<urd::sequence<nanobind::object>>& owners)
+from_python_native(serialization::Dictionaries& dictionaries, nanobind::handle value, urd::Sequence<nanobind::object>& owners)
 {
     const auto hook = nanobind::getattr(value.type(), "_ygg_serialize", nanobind::none());
     if (hook.is_none())
@@ -121,7 +121,7 @@ from_python_native(serialization::Dictionaries& dictionaries, nanobind::handle v
     return (*serializer)(dictionaries, value);
 }
 
-inline boost::json::value from_python(serialization::Dictionaries& dictionaries, nanobind::handle value, urd::Store<urd::sequence<nanobind::object>>& owners)
+inline boost::json::value from_python(serialization::Dictionaries& dictionaries, nanobind::handle value, urd::Sequence<nanobind::object>& owners)
 {
     if (value.is_none())
         return nullptr;
@@ -195,9 +195,8 @@ void register_table(serialization::Dictionaries& dictionaries,
     std::function<void(serialization::Dictionaries::Archive&, const T&)> projection;
     if (!project.is_none())
     {
-        projection = [project = std::move(project),
-                      &dictionaries,
-                      owners = urd::Store<urd::sequence<nanobind::object>> {}](serialization::Dictionaries::Archive& archive, const T& value) mutable
+        projection = [project = std::move(project), &dictionaries, owners = urd::Sequence<nanobind::object> {}](serialization::Dictionaries::Archive& archive,
+                                                                                                                const T& value) mutable
         {
             nanobind::gil_scoped_acquire guard;
             const auto row = project(nanobind::cast(value, nanobind::rv_policy::copy));
@@ -285,7 +284,7 @@ inline void bind_serialization_methods(nanobind::class_<serialization::Dictionar
         "serialize",
         [](nb::handle_t<Dictionaries> self, nb::handle value)
         {
-            auto owners = urd::Store<urd::sequence<nb::object>> {};
+            auto owners = urd::Sequence<nb::object> {};
             auto result = to_python(from_python(nb::cast<Dictionaries&>(self), value, owners));
             retain(self, value);
             return result;

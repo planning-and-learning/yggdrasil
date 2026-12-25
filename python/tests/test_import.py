@@ -186,7 +186,7 @@ def test_downstream_consumer_can_compile_ygg_common(tmp_path: Path) -> None:
             int main()
             {
                 auto index = urd::index<Item>(1);
-                auto indices = urd::Store<urd::set<urd::index<Item>>> {};
+                auto indices = urd::Set<urd::index<Item>> {};
                 indices.insert(index);
                 return indices.contains(index) ? 0 : 1;
             }

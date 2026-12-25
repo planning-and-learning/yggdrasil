@@ -94,10 +94,10 @@ private:
 
 public:
     /// The view of its relation (its pool's key) through the context.
-    [[nodiscard]] decltype(auto) relation() const { return self().template member<&urd::record_of<V>::relation>(); }
+    [[nodiscard]] decltype(auto) relation() const { return member<&record_of<V>::relation>(*this); }
 
     /// Its canonical Values: a stored row's read from its slot as they are needed (PackedRow<F>).
-    [[nodiscard]] decltype(auto) values() const { return self().template member<&urd::record_of<V>::values>(); }
+    [[nodiscard]] decltype(auto) values() const { return member<&record_of<V>::values>(*this); }
 
     /// The canonical Value of a column; std::out_of_range past the last.
     [[nodiscard]] ygg::Value value(std::size_t column) const
@@ -181,7 +181,7 @@ public:
 /// A row's values are children where its relation's column type is an object and its context resolves objects, plain
 /// values otherwise (urd::element_children): urd's builders read a row through them, so that urd::copy copies a row's
 /// objects as children into a repository that does not see them, and keeps every other value as it is.
-template<typename F, urd::Store<urd::sequence<ygg::Value>, urd::flat> urd::data<ygg::Row<F>>::* Member>
+template<typename F, urd::Sequence<ygg::Value, urd::flat> urd::data<ygg::Row<F>>::* Member>
 struct urd::element_children<Member>
 {
     using child_type = urd::index<ygg::formalism::Object>;
@@ -237,7 +237,7 @@ void describe_fields(Archive& ar, std::type_identity<ygg::RowView<F, C>> /*type*
                  if constexpr (ygg::ResolvesObjects<C>)
                  {
                      using ColumnReadout = std::variant<ygg::ColumnValue, urd::index_view<ygg::formalism::Object, C>>;
-                     auto columns = urd::Store<urd::sequence<ColumnReadout>> {};
+                     auto columns = urd::Sequence<ColumnReadout> {};
                      ygg::for_each_column(value,
                                           [&columns]<typename Reading>(const Reading& reading)
                                           {
@@ -250,7 +250,7 @@ void describe_fields(Archive& ar, std::type_identity<ygg::RowView<F, C>> /*type*
                  }
                  else
                  {
-                     auto columns = urd::Store<urd::sequence<ygg::ColumnValue>> {};
+                     auto columns = urd::Sequence<ygg::ColumnValue> {};
                      ygg::for_each_column(value, [&columns](const ygg::ColumnValue& reading) { columns.push_back(reading); });
                      return columns;
                  }

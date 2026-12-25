@@ -13,7 +13,7 @@ namespace
 struct Record
 {
     int depth = 0;
-    urd::Store<urd::sequence<int>> rest;
+    urd::Sequence<int> rest;
 };
 }
 
@@ -21,19 +21,19 @@ struct Record
 // its own; a value without clear() is reset to its default.
 TEST(Buffers, DrawsEmptyBuffersThatKeepTheirCapacity)
 {
-    auto buffers = ygg::Buffers<urd::Store<urd::sequence<int>>, std::string, Record>();
-    const auto* first = static_cast<const urd::Store<urd::sequence<int>>*>(nullptr);
+    auto buffers = ygg::Buffers<urd::Sequence<int>, std::string, Record>();
+    const auto* first = static_cast<const urd::Sequence<int>*>(nullptr);
     {
-        auto list = buffers.draw<urd::Store<urd::sequence<int>>>();
+        auto list = buffers.draw<urd::Sequence<int>>();
         list->assign(64, 1);
         first = list.get();
     }
     {
-        auto list = buffers.draw<urd::Store<urd::sequence<int>>>();
+        auto list = buffers.draw<urd::Sequence<int>>();
         EXPECT_EQ(list.get(), first);
         EXPECT_TRUE(list->empty());
         EXPECT_GE(list->capacity(), 64U);
-        auto other = buffers.draw<urd::Store<urd::sequence<int>>>();
+        auto other = buffers.draw<urd::Sequence<int>>();
         EXPECT_NE(other.get(), list.get());
     }
     auto text = buffers.draw<std::string>();

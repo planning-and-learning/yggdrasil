@@ -40,13 +40,13 @@ private:
 
 public:
     /// The view of its pool's key.
-    [[nodiscard]] auto pool() const { return self().template member<&urd::record_of<V>::pool>(); }
+    [[nodiscard]] auto pool() const { return member<&record_of<V>::pool>(*this); }
 
     /// The view of its layout: its Columns.
-    [[nodiscard]] auto layout() const { return self().template member<&urd::record_of<V>::layout>(); }
+    [[nodiscard]] auto layout() const { return member<&record_of<V>::layout>(*this); }
 
     /// Its rows in tuple order: a borrowed range of their views.
-    [[nodiscard]] auto rows() const { return self().template member<&urd::record_of<V>::rows>(); }
+    [[nodiscard]] auto rows() const { return member<&record_of<V>::rows>(*this); }
 
     /// Its columns, labeled and typed.
     [[nodiscard]] std::span<const ygg::ColumnLayout> columns() const

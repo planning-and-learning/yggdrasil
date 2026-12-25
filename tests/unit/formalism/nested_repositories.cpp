@@ -107,31 +107,19 @@ struct urd::data<Item>
 template<typename V>
 struct urd::view_mixin<Name, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) value() const { return self().template member<&urd::record_of<V>::value>(); }
+    [[nodiscard]] decltype(auto) value() const { return member<&record_of<V>::value>(*this); }
 };
 
 template<typename V>
 struct urd::view_mixin<Tag, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) name() const { return self().template member<&urd::record_of<V>::name>(); }
+    [[nodiscard]] decltype(auto) name() const { return member<&record_of<V>::name>(*this); }
 };
 
 template<typename V>
 struct urd::view_mixin<Item, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) tag() const { return self().template member<&urd::record_of<V>::tag>(); }
+    [[nodiscard]] decltype(auto) tag() const { return member<&record_of<V>::tag>(*this); }
 };
 
 namespace

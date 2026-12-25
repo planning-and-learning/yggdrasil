@@ -25,7 +25,7 @@ namespace ygg::formalism
 namespace detail
 {
 template<typename T>
-using RecordSlot = urd::Store<urd::slots<urd::data<T>>>;
+using RecordSlot = urd::Slots<urd::data<T>>;
 
 /// Whether T has a record (urd::RecordFields): a scratch record is pooled for it.
 template<typename T>

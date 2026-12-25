@@ -26,7 +26,7 @@ public:
     [[nodiscard]] bool empty() const noexcept { return m_warnings.empty(); }
 
 private:
-    urd::Store<urd::sequence<Diagnostic>> m_warnings;
+    urd::Sequence<Diagnostic> m_warnings;
 };
 }  // namespace ygg::diagnostics
 

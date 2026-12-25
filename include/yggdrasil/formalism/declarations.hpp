@@ -88,7 +88,7 @@ struct urd::compressed_form<ygg::Row<F>>
     template<auto Member>
     [[nodiscard]] static auto read(const ygg::PackedRow<F>& row) noexcept
     {
-        if constexpr (std::same_as<urd::member_type_t<Member>, urd::Store<urd::sequence<ygg::Value>, urd::flat>>)
+        if constexpr (std::same_as<urd::member_type_t<Member>, urd::Sequence<ygg::Value, urd::flat>>)
             return row;
         else if constexpr (std::same_as<urd::member_type_t<Member>, urd::index<F>>)
             return row.relation();

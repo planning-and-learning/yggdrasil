@@ -89,8 +89,8 @@ public:
 
 private:
     /// A row's values with their hash (urd::hash_range, the hash its pool's layers take).
-    [[nodiscard]] static urd::prehashed<urd::Store<urd::sequence<Value>, urd::flat>> prehashed_values(const urd::data<Row<F>>& content)
-    { return urd::prehashed<urd::Store<urd::sequence<Value>, urd::flat>> { content.values, urd::hash_range(content.values) }; }
+    [[nodiscard]] static urd::prehashed<urd::Sequence<Value, urd::flat>> prehashed_values(const urd::data<Row<F>>& content)
+    { return urd::prehashed<urd::Sequence<Value, urd::flat>> { content.values, urd::hash_range(content.values) }; }
 };
 
 /// What a relation repository reads the column widths of a relation of family F from, when it makes the relation's
@@ -141,16 +141,13 @@ public:
     /// One pool of rows: each row once, numbered in insertion order. A row is a Value per column, stored in its column's
     /// bits (e.g. (truck1, loc2) as two whole object indices). Emptied by clear.
     template<typename F>
-    using Rows = urd::Store<urd::pool<urd::Store<urd::sequence<Value>, urd::frozen>, urd::index<Row<F>>>,
-                            urd::monotone_until_clear,
-                            urd::by_column_widths,
-                            urd::layered,
-                            Threading>;
+    using Rows =
+        urd::Store<urd::pool<urd::Sequence<Value, urd::frozen>, urd::index<Row<F>>>, urd::monotone_until_clear, urd::by_column_widths, urd::layered, Threading>;
     /// Family F's pools of rows, by key: e.g. predicate 3 (`at`) -> the pool of its rows (truck1, loc2), (truck2, loc1);
     /// for free relations, Schema (object, object) -> the pool of every free relation's rows of those types. Clear keeps
     /// each pool's storage (constant_clear), which the pool made again for that key reuses.
     template<typename F>
-    using Pools = urd::Store<urd::map<urd::index<F>, Rows<F>>, urd::dense, urd::layered, urd::constant_clear, Threading>;
+    using Pools = urd::Map<urd::index<F>, Rows<F>, urd::dense, urd::layered, urd::constant_clear, Threading>;
     /// Every Schema, each once, as a flat record: e.g. (object, object) -> index<Schema> 0, (uint, uint) -> 1. Kept
     /// across clear, so the keys of free relations' pools stay valid.
     using Schemas =

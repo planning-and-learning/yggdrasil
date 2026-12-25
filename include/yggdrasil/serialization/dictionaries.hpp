@@ -38,7 +38,7 @@ namespace detail
 {
 /// The values of one table, each once: a value's index is its row's.
 template<typename T>
-using Index = urd::Store<urd::pool<T>>;
+using Index = urd::Pool<T>;
 }
 
 /// Types with a describe_fields overload, serialized as dictionary rows.
@@ -89,14 +89,14 @@ private:
         std::string prefix;
         boost::json::array rows;
         std::function<std::pair<size_t, bool>(const void*)> index;
-        std::optional<urd::Store<urd::sequence<std::string>>> fields;
+        std::optional<urd::Sequence<std::string>> fields;
         std::function<void(Archive&, const void*)> project;
     };
 
-    urd::Store<urd::sequence<Table>> m_tables;
+    urd::Sequence<Table> m_tables;
     // Hidden RTTI can differ across native modules (notably on macOS). Compare type names,
     // as nanobind does; the callbacks keep typed storage in the module that registered it.
-    urd::Store<urd::map<std::string, size_t>, urd::stable_refs> m_types;
+    urd::Map<std::string, size_t, urd::stable_refs> m_types;
     bool m_started = false;
     bool m_failed = false;
 
@@ -110,12 +110,12 @@ public:
     class Archive
     {
         Dictionaries* m_dictionaries;
-        const std::optional<urd::Store<urd::sequence<std::string>>>* m_selected_fields;
+        const std::optional<urd::Sequence<std::string>>* m_selected_fields;
 
         boost::json::object m_fields;
 
     public:
-        Archive(Dictionaries& dictionaries, const std::optional<urd::Store<urd::sequence<std::string>>>& selected_fields) :
+        Archive(Dictionaries& dictionaries, const std::optional<urd::Sequence<std::string>>& selected_fields) :
             m_dictionaries(&dictionaries),
             m_selected_fields(&selected_fields)
         {
@@ -240,7 +240,7 @@ public:
     template<urd::Hashable T>
     void register_table(std::string name,
                         std::string prefix,
-                        std::optional<urd::Store<urd::sequence<std::string>>> fields = std::nullopt,
+                        std::optional<urd::Sequence<std::string>> fields = std::nullopt,
                         std::function<void(Archive&, const T&)> project = {})
     {
         check_valid();

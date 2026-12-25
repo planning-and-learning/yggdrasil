@@ -19,11 +19,11 @@ template<>
 struct data<ygg::Schema>
 {
     urd::key<ygg::Schema> index;
-    urd::Store<urd::sequence<ygg::TypeId>, urd::flat> column_types;
+    urd::Sequence<ygg::TypeId, urd::flat> column_types;
 
     data() = default;
 
-    explicit data(urd::Store<urd::sequence<ygg::TypeId>, urd::flat> column_types_) : index(), column_types(std::move(column_types_)) {}
+    explicit data(urd::Sequence<ygg::TypeId, urd::flat> column_types_) : index(), column_types(std::move(column_types_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

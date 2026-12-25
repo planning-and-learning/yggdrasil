@@ -13,11 +13,7 @@
 template<typename V>
 struct urd::view_mixin<ygg::Columns, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) values() const noexcept { return self().template member<&urd::record_of<V>::values>(); }
+    [[nodiscard]] decltype(auto) values() const noexcept { return member<&record_of<V>::values>(*this); }
 };
 
 #endif

@@ -36,7 +36,7 @@ void describe_record(Archive& ar)
 // declared by downstream libraries, without requiring a native object.
 struct FieldNames
 {
-    urd::Store<urd::sequence<std::string>> names;
+    urd::Sequence<std::string> names;
 
     template<typename Accessor>
     void field(std::string_view name, Accessor)
@@ -77,7 +77,7 @@ void describe_fields(Archive& ar, std::type_identity<urd::data<T>> /*type*/)
 
 /// Default serialized field names, in declaration order. Accessors are never evaluated.
 template<typename T>
-urd::Store<urd::sequence<std::string>> fields()
+urd::Sequence<std::string> fields()
 {
     FieldNames archive;
     describe_fields(archive, std::type_identity<T> {});

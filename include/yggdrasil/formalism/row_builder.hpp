@@ -23,7 +23,7 @@ struct builder<ygg::Row<F>, C>
 {
     urd::key<ygg::Row<F>> index;
     urd::child<F, C> relation;
-    urd::Store<urd::sequence<ygg::Value>> values;
+    urd::Sequence<ygg::Value> values;
 
     using fields = urd::Fields<urd::field<"relation", &builder::relation>, urd::field<"values", &builder::values>>;
 };

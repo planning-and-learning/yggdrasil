@@ -19,11 +19,11 @@ template<>
 struct data<ygg::Columns>
 {
     urd::key<ygg::Columns> index;
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> values;
+    urd::Sequence<ygg::ColumnLayout, urd::flat> values;
 
     data() = default;
 
-    explicit data(urd::Store<urd::sequence<ygg::ColumnLayout>, urd::flat> values_) : index(), values(std::move(values_)) {}
+    explicit data(urd::Sequence<ygg::ColumnLayout, urd::flat> values_) : index(), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

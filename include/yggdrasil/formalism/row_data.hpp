@@ -65,11 +65,11 @@ struct data<ygg::Row<F>>
     /// key, its relation then this).
     urd::key<ygg::Row<F>> index;
     urd::index<F> relation;
-    urd::Store<urd::sequence<ygg::Value>, urd::flat> values;
+    urd::Sequence<ygg::Value, urd::flat> values;
 
     data() = default;
 
-    data(urd::index<F> relation_, urd::Store<urd::sequence<ygg::Value>, urd::flat> values_) : index(), relation(relation_), values(std::move(values_)) {}
+    data(urd::index<F> relation_, urd::Sequence<ygg::Value, urd::flat> values_) : index(), relation(relation_), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;

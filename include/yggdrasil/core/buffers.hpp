@@ -19,7 +19,7 @@ namespace detail
 {
 /// The pool of buffers of one type: a urd Store of slots (a buffer goes back to its slot when its handle goes).
 template<typename T>
-using BufferPool = urd::Store<urd::slots<T>>;
+using BufferPool = urd::Slots<T>;
 }  // namespace detail
 
 /// Pools of buffers of the types Bs, one urd Store of slots per type (Family): what a worker reuses where it would

@@ -25,11 +25,11 @@ struct data<ygg::Relation<F>>
     urd::key<ygg::Relation<F>> index;
     urd::index<F> pool;
     urd::index<ygg::Columns> layout;
-    urd::Store<urd::sequence<urd::key<F, ygg::Row<F>>>, urd::flat> rows;
+    urd::Sequence<urd::key<F, ygg::Row<F>>, urd::flat> rows;
 
     data() = default;
 
-    data(urd::index<F> pool_, urd::index<ygg::Columns> layout_, urd::Store<urd::sequence<urd::key<F, ygg::Row<F>>>, urd::flat> rows_) :
+    data(urd::index<F> pool_, urd::index<ygg::Columns> layout_, urd::Sequence<urd::key<F, ygg::Row<F>>, urd::flat> rows_) :
         index(),
         pool(pool_),
         layout(layout_),

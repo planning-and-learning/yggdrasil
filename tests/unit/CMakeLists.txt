@@ -27,6 +27,9 @@ endfunction()
 
 add_yggdrasil_gtest(extensions "extensions.cpp")
 
+add_yggdrasil_gtest(execution_interrupt "execution/interrupt.cpp")
+target_link_libraries(execution_interrupt PRIVATE Threads::Threads)
+
 add_yggdrasil_gtest(formalism_repository_types "formalism/repository_types.cpp")
 
 add_yggdrasil_gtest(formalism_symbol_context "formalism/symbol_context.cpp")

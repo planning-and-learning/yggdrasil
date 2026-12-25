@@ -54,11 +54,7 @@ struct urd::data<Object>
 template<typename V>
 struct urd::view_mixin<Object, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] auto id() const noexcept { return self().template member<&urd::record_of<V>::id>(); }
+    [[nodiscard]] auto id() const noexcept { return member<&record_of<V>::id>(*this); }
 };
 
 template<>
@@ -82,11 +78,7 @@ struct urd::data<Predicate>
 template<typename V>
 struct urd::view_mixin<Predicate, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] auto arity() const noexcept { return self().template member<&urd::record_of<V>::arity>(); }
+    [[nodiscard]] auto arity() const noexcept { return member<&record_of<V>::arity>(*this); }
 };
 
 namespace
@@ -109,9 +101,9 @@ TEST(Family, ReadsEachMemberByItsHandle)
     EXPECT_EQ(urd::record_at(root, p)->arity, 2U);
     EXPECT_TRUE(urd::contains_key(root, a) && urd::contains_key(root, p));
     EXPECT_FALSE(urd::contains_key(root, urd::index<Object>(1)));
-    auto sizes = urd::Store<urd::sequence<std::size_t>>();
+    auto sizes = urd::Sequence<std::size_t>();
     root.for_each([&](const auto& member) { sizes.push_back(member.size()); });
-    EXPECT_EQ(sizes, (urd::Store<urd::sequence<std::size_t>> { 1, 1 }));
+    EXPECT_EQ(sizes, (urd::Sequence<std::size_t> { 1, 1 }));
 }
 
 TEST(Family, LayersEachMemberOverItsParents)

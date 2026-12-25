@@ -85,11 +85,7 @@ struct data<ygg::tests::ConcurrentElement>
 template<typename V>
 struct view_mixin<ygg::tests::ConcurrentElement, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) value() const { return self().template member<&urd::record_of<V>::value>(); }
+    [[nodiscard]] decltype(auto) value() const { return member<&record_of<V>::value>(*this); }
 };
 
 /// A key of row pools: a relation, told apart by its lane; its pool has four object columns.
@@ -117,11 +113,7 @@ struct data<ygg::tests::ConcurrentRelation<Width>>
 template<typename Width, typename V>
 struct view_mixin<ygg::tests::ConcurrentRelation<Width>, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) lane() const { return self().template member<&urd::record_of<V>::lane>(); }
+    [[nodiscard]] decltype(auto) lane() const { return member<&record_of<V>::lane>(*this); }
 
     /// As a key of row pools, its rows' column types: those its record stores.
     [[nodiscard]] ygg::UniformColumnTypes column_types() const
@@ -134,11 +126,11 @@ template<>
 struct data<ygg::tests::ConcurrentSerializedElement>
 {
     urd::key<ygg::tests::ConcurrentSerializedElement> index;
-    urd::Store<urd::sequence<urd::index<ygg::tests::ConcurrentElement>>, urd::flat> values;
+    urd::Sequence<urd::index<ygg::tests::ConcurrentElement>, urd::flat> values;
 
     data() = default;
 
-    explicit data(urd::Store<urd::sequence<urd::index<ygg::tests::ConcurrentElement>>, urd::flat> values_) : index(), values(std::move(values_)) {}
+    explicit data(urd::Sequence<urd::index<ygg::tests::ConcurrentElement>, urd::flat> values_) : index(), values(std::move(values_)) {}
 
     data(const data& other) = delete;
     data& operator=(const data& other) = delete;
@@ -154,11 +146,7 @@ struct data<ygg::tests::ConcurrentSerializedElement>
 template<typename V>
 struct view_mixin<ygg::tests::ConcurrentSerializedElement, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) values() const { return self().template member<&urd::record_of<V>::values>(); }
+    [[nodiscard]] decltype(auto) values() const { return member<&record_of<V>::values>(*this); }
 };
 
 }
@@ -173,7 +161,7 @@ template<typename Function>
 void run_threads(std::size_t count, Function function)
 {
     auto start = std::barrier<>(static_cast<std::ptrdiff_t>(count));
-    auto threads = urd::Store<urd::sequence<std::jthread>> {};
+    auto threads = urd::Sequence<std::jthread> {};
     threads.reserve(count);
 
     for (std::size_t thread = 0; thread < count; ++thread)
@@ -198,7 +186,7 @@ template<typename F>
 struct Bound
 {
     urd::index<F> relation;
-    urd::Store<urd::sequence<ygg::Value>, urd::flat> values;
+    urd::Sequence<ygg::Value, urd::flat> values;
 };
 
 /// The row of `bound` stored where no layer holds it (the repository's one insert: under its relation): its view, and
@@ -206,7 +194,7 @@ struct Bound
 template<typename F, typename Repository>
 std::pair<RowView<F, Repository>, bool> insert_bound(Repository& repository, const Bound<F>& bound)
 {
-    auto content = urd::data<Row<F>>(bound.relation, urd::Store<urd::sequence<ygg::Value>, urd::flat>(bound.values.begin(), bound.values.end()));
+    auto content = urd::data<Row<F>>(bound.relation, urd::Sequence<ygg::Value, urd::flat>(bound.values.begin(), bound.values.end()));
     return repository.insert(content);
 }
 
@@ -214,14 +202,14 @@ std::pair<RowView<F, Repository>, bool> insert_bound(Repository& repository, con
 template<typename F, typename Repository>
 std::optional<RowView<F, Repository>> find_bound(const Repository& repository, const Bound<F>& bound)
 {
-    auto content = urd::data<Row<F>>(bound.relation, urd::Store<urd::sequence<ygg::Value>, urd::flat>(bound.values.begin(), bound.values.end()));
+    auto content = urd::data<Row<F>>(bound.relation, urd::Sequence<ygg::Value, urd::flat>(bound.values.begin(), bound.values.end()));
     return repository.find(content);
 }
 
 template<typename Width>
 Bound<ConcurrentRelation<Width>> make_binding(urd::index<ConcurrentRelation<Width>> relation, uint_t key)
 {
-    auto objects = urd::Store<urd::sequence<ygg::Value>, urd::flat> {};
+    auto objects = urd::Sequence<ygg::Value, urd::flat> {};
     for (uint_t i = 0; i < 4; ++i)
         objects.push_back((key + i * 997U) & 4095U);
     return { relation, std::move(objects) };
@@ -355,7 +343,7 @@ TEST(YggdrasilTests, FormalismConcurrentRepositoryCanonicalizesTrivialAndSeriali
     EXPECT_EQ(trivial_created.load(), num_trivial);
     EXPECT_EQ(repository.size<ConcurrentElement>(), num_trivial);
 
-    auto seen = urd::Store<urd::set<uint_t>, urd::dense> {};
+    auto seen = urd::Set<uint_t, urd::dense> {};
     for (uint_t key = 0; key < num_trivial; ++key)
     {
         auto data = urd::data<ConcurrentElement> {};
@@ -429,7 +417,7 @@ TEST(YggdrasilTests, FormalismConcurrentPackedRepositoryRejectsWrongArityWithout
     const auto [view, created] = insert_bound(repository, make_binding<Width>(relation, 7));
     ASSERT_TRUE(created);
 
-    auto objects = urd::Store<urd::sequence<ygg::Value>, urd::flat> {};
+    auto objects = urd::Sequence<ygg::Value, urd::flat> {};
     objects.push_back(0);
     objects.push_back(1);
     objects.push_back(2);
@@ -451,7 +439,7 @@ TEST(YggdrasilTests, FormalismConcurrentPackedViewsRemainStableWhileSharedBlocks
 
     auto stop = std::atomic_bool { false };
     auto errors = std::atomic_size_t { 0 };
-    auto readers = urd::Store<urd::sequence<std::jthread>> {};
+    auto readers = urd::Sequence<std::jthread> {};
     for (std::size_t i = 0; i < 4; ++i)
     {
         readers.emplace_back(

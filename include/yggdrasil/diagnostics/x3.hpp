@@ -34,7 +34,7 @@ public:
     {
         It position;
         std::string message;
-        urd::Store<urd::sequence<DiagnosticNote>> notes = {};
+        urd::Sequence<DiagnosticNote> notes = {};
     };
 
     ErrorHandler(It first, It last, std::ostream& output, std::string file = "", int tabs = 4) :
@@ -55,7 +55,7 @@ public:
 
     const std::optional<RecordedError>& last_error() const noexcept { return m_error; }
 
-    void record_error(It position, std::string message, urd::Store<urd::sequence<DiagnosticNote>> notes = {})
+    void record_error(It position, std::string message, urd::Sequence<DiagnosticNote> notes = {})
     {
         if (!m_error)
             m_error = RecordedError { position, std::move(message), std::move(notes) };

@@ -13,12 +13,8 @@
 template<typename V>
 struct urd::view_mixin<ygg::Schema, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
     /// Its rows' column types, as every key of row pools gives them (a free relation's pool is its Schema).
-    [[nodiscard]] decltype(auto) column_types() const noexcept { return self().template member<&urd::record_of<V>::column_types>(); }
+    [[nodiscard]] decltype(auto) column_types() const noexcept { return member<&record_of<V>::column_types>(*this); }
 };
 
 #endif

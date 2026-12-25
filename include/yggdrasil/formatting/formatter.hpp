@@ -114,9 +114,9 @@ namespace ygg
 {
 
 template<std::ranges::input_range Range>
-urd::Store<urd::sequence<std::string>> to_strings(Range&& range)
+urd::Sequence<std::string> to_strings(Range&& range)
 {
-    auto result = urd::Store<urd::sequence<std::string>> {};
+    auto result = urd::Sequence<std::string> {};
     if constexpr (std::ranges::sized_range<Range>)
         result.reserve(std::ranges::size(range));
     for (const auto& element : std::forward<Range>(range))

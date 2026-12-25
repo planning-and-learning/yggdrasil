@@ -48,11 +48,7 @@ struct urd::data<ygg::tests::symbol_context::Name>
 template<typename V>
 struct urd::view_mixin<ygg::tests::symbol_context::Name, V>
 {
-private:
-    [[nodiscard]] const V& self() const noexcept { return static_cast<const V&>(*this); }
-
-public:
-    [[nodiscard]] decltype(auto) value() const { return self().template member<&urd::record_of<V>::value>(); }
+    [[nodiscard]] decltype(auto) value() const { return member<&record_of<V>::value>(*this); }
 };
 
 namespace ygg::tests::symbol_context

@@ -96,7 +96,7 @@ struct Diagnostic
 {
     std::string message;
     std::optional<SourceSpan> location = std::nullopt;
-    urd::Store<urd::sequence<DiagnosticNote>> notes = {};
+    urd::Sequence<DiagnosticNote> notes = {};
 };
 
 namespace detail

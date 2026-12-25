@@ -19,7 +19,7 @@ template<typename C>
 struct builder<ygg::Columns, C>
 {
     urd::key<ygg::Columns> index;
-    urd::Store<urd::sequence<ygg::ColumnLayout>, urd::contiguous> values;
+    urd::Sequence<ygg::ColumnLayout, urd::contiguous> values;
 
     using fields = urd::Fields<urd::field<"values", &builder::values>>;
 };

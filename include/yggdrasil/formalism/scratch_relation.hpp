@@ -129,7 +129,7 @@ public:
     }
 
 private:
-    urd::Store<urd::slots<ScratchRelation<F, C>>, urd::keyed<std::size_t>> m_slots;
+    urd::Slots<ScratchRelation<F, C>, urd::keyed<std::size_t>> m_slots;
 };
 
 /// A free relation being built with its rows' storage, and the scratch relations to draw them from.

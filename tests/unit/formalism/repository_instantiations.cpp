@@ -31,7 +31,7 @@ TEST(RepositoryInstantiations, InstantiateEveryMemberThatTouchesTheStores)
 {
     auto repository = ygg::FreeRelationRepository();
     const auto relation = insert_schema(repository, std::array { ygg::type_id<bool> });
-    auto row = urd::data<ygg::Row<ygg::Schema>>(relation, urd::Store<urd::sequence<ygg::Value>, urd::flat> { ygg::encode(true, ygg::type_id<bool>) });
+    auto row = urd::data<ygg::Row<ygg::Schema>>(relation, urd::Sequence<ygg::Value, urd::flat> { ygg::encode(true, ygg::type_id<bool>) });
     const auto [stored, inserted] = repository.insert(row);
     EXPECT_TRUE(inserted);
     EXPECT_EQ(repository.find(row), stored);

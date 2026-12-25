@@ -19,7 +19,7 @@ template<typename C>
 struct builder<ygg::Schema, C>
 {
     urd::key<ygg::Schema> index;
-    urd::Store<urd::sequence<ygg::TypeId>> column_types;
+    urd::Sequence<ygg::TypeId> column_types;
 
     using fields = urd::Fields<urd::field<"column_types", &builder::column_types>>;
 };
