@@ -13,6 +13,7 @@ namespace ygg
 namespace detail
 {
 /// Exported, or a Python module, whose symbols are hidden, would set its own copy and not the one a library reads.
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables): the program sets it, once for all its libraries.
 [[gnu::visibility("default")]] inline std::atomic<void (*)()> interrupt_check = nullptr;
 }
 

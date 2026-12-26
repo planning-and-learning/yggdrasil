@@ -4,8 +4,10 @@
 import gc
 import importlib.util
 import shutil
+import signal
 import sys
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any, Protocol, cast
 
@@ -140,6 +142,16 @@ def main() -> None:
                 assert not hasattr(error, "diagnostic")
             else:
                 msg = "unrelated exception was not raised"
+                raise AssertionError(msg)
+
+            # Ctrl-C ends a long computation of a library.
+            threading.Timer(0.2, signal.raise_signal, (signal.SIGINT,)).start()
+            try:
+                module.compute_until_interrupted()
+            except KeyboardInterrupt:
+                pass
+            else:
+                msg = "the computation was not interrupted"
                 raise AssertionError(msg)
         finally:
             sys.path.remove(temporary)

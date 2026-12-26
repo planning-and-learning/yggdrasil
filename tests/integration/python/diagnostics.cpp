@@ -3,7 +3,11 @@
 
 #include "diagnostics.hpp"
 
+#include "yggdrasil/execution/interrupt.hpp"
 #include "yggdrasil/python/diagnostics.hpp"
+#include "yggdrasil/python/interrupt.hpp"
+
+#include <chrono>
 
 namespace
 {
@@ -51,4 +55,15 @@ void bind_diagnostics_test(nanobind::module_& m)
     m.def("raise_unrelated", [] { throw std::runtime_error("unrelated failure"); });
     m.def("roundtrip_span", [](ygg::diagnostics::SourceSpan span) { return span; });
     m.def("roundtrip_diagnostic", [](ygg::diagnostics::Diagnostic diagnostic) { return diagnostic; });
+
+    ygg::interrupt_on_python_signals();
+    m.def(
+        "compute_until_interrupted",
+        []
+        {
+            const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(20);
+            while (std::chrono::steady_clock::now() < end)
+                ygg::check_interrupt();
+        },
+        nanobind::call_guard<nanobind::gil_scoped_release>());
 }

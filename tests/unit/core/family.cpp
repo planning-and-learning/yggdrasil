@@ -127,6 +127,8 @@ TEST(Family, LayersEachMemberOverItsParents)
     EXPECT_TRUE(urd::contains_key(child, a));
 }
 
+namespace
+{
 struct Red
 {
 };
@@ -137,6 +139,7 @@ struct Blue
 
 template<typename Tag>
 using Numbers = urd::Sequence<int>;
+}  // namespace
 
 TEST(TagFamily, IsReachedByTagAndVisitsEachTagWithItsMember)
 {
