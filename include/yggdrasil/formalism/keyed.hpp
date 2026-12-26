@@ -165,23 +165,21 @@ public:
     }
 
     /// The view of the record a builder of T writes, where its store finds builders itself (store.find_built(builder,
-    /// hints...): the optional key of its record), with the hints where the store takes them.
+    /// hints...): the key of its record, none where it is not stored), with the hints where the store takes them.
     template<typename T, typename C, typename... Hints>
         requires FindsBuilt<Store, urd::builder<T, C>, Hints...> || FindsBuilt<Store, urd::builder<T, C>>
     [[nodiscard]] std::optional<urd::index_view<T, std::remove_const_t<O>, key_t<T>>> find_built(const urd::builder<T, C>& built, const Hints&... hints) const
     {
-        if constexpr (FindsBuilt<Store, urd::builder<T, C>, Hints...>)
+        const auto key = [&]
         {
-            if (const auto key = m_store->find_built(built, hints...))
-                return view(*key);
+            if constexpr (FindsBuilt<Store, urd::builder<T, C>, Hints...>)
+                return m_store->find_built(built, hints...);
+            else
+                return m_store->find_built(built);
+        }();
+        if (key.is_none())
             return std::nullopt;
-        }
-        else
-        {
-            if (const auto key = m_store->find_built(built))
-                return view(*key);
-            return std::nullopt;
-        }
+        return view(key);
     }
 
     /// Reads the stored record of a key into a builder, where its store unpacks records itself (store.unpack_built(key,
