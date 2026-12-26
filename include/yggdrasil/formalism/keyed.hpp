@@ -543,6 +543,13 @@ public:
     template<ViewThrough<Derived> V, IsBuilderStorage Storage>
     std::pair<urd::index_view<urd::view_kind_t<V>, Owner<urd::view_kind_t<V>>, key_t<urd::view_kind_t<V>>>, bool> insert(const V& view, Storage& storage);
 
+    /// Interns the record a child reads, by the form it holds.
+    template<typename T, typename K, IsBuilderStorage Storage>
+    std::pair<urd::index_view<T, Owner<T>, key_t<T>>, bool> insert(const urd::child_view<T, Derived, K>& child, Storage& storage)
+    {
+        return urd::visit_view(child, [&](const auto& view) { return insert(view, storage); });
+    }
+
     /// Finds the record a view reads, inserting nothing, likewise.
     template<ViewThrough<Derived> V, IsBuilderStorage Storage>
     std::optional<urd::index_view<urd::view_kind_t<V>, Owner<urd::view_kind_t<V>>, key_t<urd::view_kind_t<V>>>> find(const V& view, Storage& storage);

@@ -4,12 +4,13 @@
 #ifndef YGG_IO_PROJECT_PATH_HPP_
 #define YGG_IO_PROJECT_PATH_HPP_
 
+#include <cerrno>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
-#include <stdexcept>
 #include <string>
 #include <string_view>
+#include <system_error>
 
 namespace ygg::common
 {
@@ -20,11 +21,12 @@ inline std::filesystem::path resolve_path(const std::filesystem::path& prefix, s
     return result.is_absolute() ? result : prefix / result;
 }
 
+/// The contents of the file; throws std::filesystem::filesystem_error where it cannot be opened (in Python an OSError: FileNotFoundError, ...).
 inline std::string read_file(const std::filesystem::path& path)
 {
     auto stream = std::ifstream(path, std::ios::binary);
     if (!stream)
-        throw std::runtime_error("Could not open file: " + path.string());
+        throw std::filesystem::filesystem_error("Could not open file", path, std::error_code(errno, std::generic_category()));
 
     return std::string(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>());
 }

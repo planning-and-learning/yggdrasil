@@ -10,6 +10,8 @@
 
 #include <algorithm>
 #include <concepts>
+#include <fmt/format.h>
+#include <fmt/ranges.h>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -99,6 +101,13 @@ private:
     urd::Map<std::string, size_t, urd::stable_refs> m_types;
     bool m_started = false;
     bool m_failed = false;
+
+    static void check_fields(const urd::Sequence<std::string>& selected, const urd::Sequence<std::string>& known)
+    {
+        for (const auto& name : selected)
+            if (std::ranges::find(known, name) == known.end())
+                throw std::invalid_argument(fmt::format("Unknown field '{}'; the type has: {}", name, fmt::join(known, ", ")));
+    }
 
     void check_valid() const
     {
@@ -253,6 +262,10 @@ public:
         for (const auto& table : m_tables)
             if (table.name == name || table.prefix == prefix)
                 throw std::invalid_argument("Table names and prefixes must be unique");
+        // A projection names its own fields.
+        if constexpr (Described<T>)
+            if (fields && !project)
+                check_fields(*fields, serialization::fields<T>());
         const auto position = m_tables.size();
         // Numbered as every pool is; no view is made of its indices.
         auto index = [entries = detail::Index<T>(urd::layer { 0 })](const void* value) mutable

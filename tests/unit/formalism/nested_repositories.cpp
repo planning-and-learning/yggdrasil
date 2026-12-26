@@ -408,4 +408,22 @@ TEST(Nests, BuildsAChildOfANestedKindInTheRepositoryOwningIt)
     ASSERT_TRUE(found.has_value());
     EXPECT_EQ(found.value().index(), interned.index());
 }
+
+TEST(Nests, InternsAChildByTheFormItHolds)
+{
+    auto fixture = Fixture {};
+    auto name = urd::data<Name>(5);
+    const auto name_index = fixture.names->insert(name).first.index();
+    auto storage = NestedBuilders();
+    auto item = ygg::formalism::checkout<Item>(storage);
+    urd::builder_of(item->tag, storage).name.template emplace<urd::key<Name>>(name_index);
+
+    // Built: interned as its builder.
+    const auto [interned, created] = fixture.tags->insert(fixture.items.view(*item).tag(), storage);
+    EXPECT_TRUE(created);
+    EXPECT_EQ(interned.name().value(), 5);
+    // Held by its key: itself.
+    item->tag.template emplace<urd::key<Tag>>(interned.index());
+    EXPECT_EQ(fixture.tags->insert(fixture.items.view(*item).tag(), storage), std::pair(interned, false));
+}
 }  // namespace

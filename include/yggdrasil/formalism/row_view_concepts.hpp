@@ -31,7 +31,7 @@ template<typename V, typename T>
 concept ResolvesColumns = urd::resolves<urd::view_context_t<V>, T>;
 
 /// Whether a context C resolves objects (urd::resolves): a row read through it gives its object columns as objects
-/// (RowView's resolve<Object>, resolve_object and resolve_objects in Python).
+/// (RowView's objects() and resolve<Object>, resolve_object in Python).
 template<typename C>
 concept ResolvesObjects = urd::resolves<C, formalism::Object>;
 

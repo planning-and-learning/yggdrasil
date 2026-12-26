@@ -1003,6 +1003,7 @@ TEST(YggdrasilTests, CommonRowValuesTextWritesEachColumnAsItsTypeWithoutTheRelat
     EXPECT_EQ(ygg::values_text(stored), fmt::format("{} {}", b, a));
     EXPECT_EQ(stored.resolve<Object>(1), a);
     EXPECT_EQ(*stored.resolve<Object>().begin(), b);
+    EXPECT_TRUE(std::ranges::equal(stored.objects(), stored.resolve<Object>()));
 }
 
 namespace

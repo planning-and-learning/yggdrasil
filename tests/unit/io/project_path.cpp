@@ -70,11 +70,10 @@ TEST(YggdrasilTests, CommonPathReadFileReportsMissingFile)
         (void) common::read_file(path);
         FAIL() << "Expected read_file to reject missing files";
     }
-    catch (const std::runtime_error& error)
+    catch (const std::filesystem::filesystem_error& error)
     {
-        const auto message = std::string(error.what());
-        EXPECT_NE(message.find("Could not open file:"), std::string::npos);
-        EXPECT_NE(message.find(path.string()), std::string::npos);
+        EXPECT_EQ(error.code(), std::errc::no_such_file_or_directory);
+        EXPECT_EQ(error.path1(), path);
     }
 }
 

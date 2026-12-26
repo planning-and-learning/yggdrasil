@@ -8,6 +8,9 @@
 #include "yggdrasil/diagnostics/errors.hpp"
 #include "yggdrasil/python/diagnostics.hpp"
 
+#include <cerrno>
+#include <exception>
+#include <filesystem>
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/shared_ptr.h>
 #include <nanobind/stl/string.h>
@@ -49,6 +52,21 @@ void bind_diagnostics_module_definitions(nb::module_& m)
         .def("__str__", &ygg::diagnostics::format_diagnostic);
 
     m.def("format_diagnostic", &ygg::diagnostics::format_diagnostic, nb::arg("diagnostic"), "Render a diagnostic and its related notes with source locations.");
+
+    // A file that cannot be opened raises the OSError of its error code, such as FileNotFoundError.
+    nb::register_exception_translator(
+        [](const std::exception_ptr& pointer, void* /*payload*/)
+        {
+            try
+            {
+                std::rethrow_exception(pointer);
+            }
+            catch (const std::filesystem::filesystem_error& error)
+            {
+                errno = error.code().value();
+                PyErr_SetFromErrnoWithFilename(PyExc_OSError, error.path1().c_str());
+            }
+        });
 
     // The errors parsers raise (loki, runir), registered once, here; their subclasses derive from these.
     const auto semantic_error = ygg::bind_diagnostic_exception<ygg::diagnostics::SemanticError>(m, "SemanticError");

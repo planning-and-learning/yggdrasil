@@ -99,6 +99,18 @@ void describe_fields(Archive& archive, std::type_identity<EntityWrapper>)
 const DictionaryEntity& serialize_as(serialization::Dictionaries&, const EntityWrapper& wrapper) { return wrapper.entity; }
 }  // namespace
 
+TEST(YggdrasilTests, DictionariesRejectUnknownFields)
+{
+    using Names = urd::Sequence<std::string>;
+    auto dictionaries = serialization::Dictionaries {};
+    EXPECT_THROW(dictionaries.register_table<DictionaryEntity>("entities", "e", Names { "valeu" }), std::invalid_argument);
+    dictionaries.register_table<DictionaryEntity>("entities", "e", Names { "value" });
+
+    // A projection names its own fields.
+    auto projected = serialization::Dictionaries {};
+    projected.register_table<DictionaryEntity>("entities", "e", Names { "label" }, [](auto& archive, const auto&) { archive.field("label", 1); });
+}
+
 TEST(YggdrasilTests, DictionariesSerializeTypesAsTheirReplacement)
 {
     auto dictionaries = serialization::Dictionaries {};

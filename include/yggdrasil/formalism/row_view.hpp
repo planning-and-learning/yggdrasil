@@ -141,9 +141,8 @@ public:
         return urd::transform(std::ranges::subrange(values.begin(), values.end()), &ygg::decode_value<T>);
     }
 
-    /// The record of type T a column names, resolved through its context (a ground record's objects are its row's,
-    /// `atom.row().resolve<Object>()`): where its context resolves indices of T (ResolvesColumns). Throws
-    /// std::invalid_argument where the column's type is not urd::index<T> (get<T>).
+    /// The record of type T a column names, resolved through its context: where that resolves indices of T
+    /// (ResolvesColumns). Throws std::invalid_argument where the column's type is not urd::index<T> (get<T>).
     template<typename T>
         requires ygg::ResolvesColumns<V, T>
     [[nodiscard]] urd::index_view<T, urd::view_context_t<V>> resolve(std::size_t column) const
@@ -155,8 +154,12 @@ public:
     [[nodiscard]] ygg::resolved_columns_t<V, T> resolve() const
     { return urd::resolve(get<urd::index<T>>(), self().context()); }
 
-    /// Its reads, and where its context resolves objects (ResolvesObjects) their resolutions: resolve_object(column) and
-    /// resolve_objects().
+    /// Its objects, by column: a ground atom's, a binding's. Throws std::invalid_argument where a column is no object.
+    [[nodiscard]] auto objects() const
+        requires ygg::ResolvesObjects<urd::view_context_t<V>>
+    { return self().template resolve<ygg::formalism::Object>(); }
+
+    /// Its reads, and where its context resolves objects (ResolvesObjects) resolve_object(column) and objects().
     static constexpr auto functions() noexcept
     {
         using Object = ygg::formalism::Object;
@@ -166,13 +169,11 @@ public:
                            urd::function<"get", static_cast<ygg::ColumnValue (view_mixin::*)(std::size_t) const>(&view_mixin::get), urd::arg<"column">>> {};
         if constexpr (ygg::ResolvesObjects<urd::view_context_t<V>>)
             return reads
-                   + urd::Functions<
-                       urd::function<"resolve_object",
-                                     static_cast<urd::index_view<Object, urd::view_context_t<V>> (view_mixin::*)(std::size_t) const>(
-                                         &view_mixin::template resolve<Object>),
-                                     urd::arg<"column">>,
-                       urd::function<"resolve_objects",
-                                     static_cast<ygg::resolved_columns_t<V, Object> (view_mixin::*)() const>(&view_mixin::template resolve<Object>)>> {};
+                   + urd::Functions<urd::function<"resolve_object",
+                                                  static_cast<urd::index_view<Object, urd::view_context_t<V>> (view_mixin::*)(std::size_t) const>(
+                                                      &view_mixin::template resolve<Object>),
+                                                  urd::arg<"column">>,
+                                    urd::function<"objects", &view_mixin::objects>> {};
         else
             return reads;
     }
