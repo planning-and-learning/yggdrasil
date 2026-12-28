@@ -569,7 +569,7 @@ TEST(YggdrasilTests, ScratchRelationsDrawRelationsWithTheirRows)
 
 static_assert(urd::Sees<ygg::FreeRelationRepository>);
 
-/// A layer sees itself and the layers it lies over: their rows are its own (urd::copy gives their keys); a sibling's row is
+/// A layer sees itself and the layers it lies over: their rows are its own (urd::copy gives their views); a sibling's row is
 /// stored in it, its Schema (the parent's) as it is.
 TEST(YggdrasilTests, CopyKeepsWhatItSeesAndStoresASiblingsRow)
 {
@@ -584,15 +584,15 @@ TEST(YggdrasilTests, CopyKeepsWhatItSeesAndStoresASiblingsRow)
     EXPECT_FALSE(target.sees(source));
 
     const auto in_parent = insert_values(parent, pool, { ygg::encode(std::uint64_t { 5 }, ygg::type_id<std::uint32_t>) }).first;
-    EXPECT_EQ(urd::copy(in_parent, source, storage), in_parent.index());  // seen: its key, nothing stored
+    EXPECT_EQ(urd::copy(in_parent, source, storage).index(), in_parent.index());  // seen: its own, nothing stored
     EXPECT_EQ(source.size<ygg::Row<ygg::Schema>>(pool), 1U);
 
     const auto in_source = insert_values(source, pool, { ygg::encode(std::uint64_t { 6 }, ygg::type_id<std::uint32_t>) }).first;
     const auto copied = urd::copy(in_source, target, storage);
-    EXPECT_EQ(copied.get<ygg::Schema>(), pool);
-    EXPECT_EQ(target.view(copied).get<std::uint32_t>(0), 6U);
-    EXPECT_EQ(&target.view(copied).context(), &target);
-    EXPECT_EQ(urd::copy(target.view(copied), target, storage), copied);
+    EXPECT_EQ(copied.index().get<ygg::Schema>(), pool);
+    EXPECT_EQ(copied.get<std::uint32_t>(0), 6U);
+    EXPECT_EQ(&copied.context(), &target);
+    EXPECT_EQ(urd::copy(copied, target, storage).index(), copied.index());
 }
 
 /// A relation is copied, a builder's or an interned one, into another repository: its Schema, columns and rows interned
@@ -608,15 +608,15 @@ TEST(YggdrasilTests, CopyWritesARelationIntoAnotherRepository)
     relation->insert(std::array<ygg::Value, 2> { 1, 2 });
 
     auto target = ygg::FreeRelationRepository();
-    const auto copied = target.view(urd::copy(relation->view(), target, storage));
+    const auto copied = urd::copy(relation->view(), target, storage);
     EXPECT_EQ(copied.rows().size(), 2U);
     EXPECT_TRUE(copied.contains(std::array<ygg::Value, 2> { 1, 2 }));
     EXPECT_TRUE(copied.contains(std::array<ygg::Value, 2> { 3, 4 }));
     EXPECT_EQ(copied.columns()[1].label, urd::index<ygg::Column>(1));
-    EXPECT_EQ(urd::copy(copied, target, storage), copied.index());
+    EXPECT_EQ(urd::copy(copied, target, storage).index(), copied.index());
 
     auto other = ygg::FreeRelationRepository();
-    const auto again = other.view(urd::copy(copied, other, storage));
+    const auto again = urd::copy(copied, other, storage);
     EXPECT_EQ(again.rows().size(), 2U);
     EXPECT_TRUE(again.contains(std::array<ygg::Value, 2> { 3, 4 }));
     EXPECT_EQ(&again.context(), &other);
@@ -922,13 +922,13 @@ TEST(YggdrasilTests, CopyOfARowNamesTheSameObjectsInASiblingLayer)
     EXPECT_EQ(target.insert(other).first.index(), in_source);  // the target's own object takes the source's own index
 
     const auto row = insert_values(source, relation, { ygg::encode_value(in_parent), ygg::encode_value(in_source) }).first;
-    const auto copied = target.view(urd::copy(row, target, storage));
+    const auto copied = urd::copy(row, target, storage);
     EXPECT_EQ(&copied.context(), &target);
     EXPECT_EQ(copied.template resolve<formalism::Object>(0).index(), in_parent);
     EXPECT_EQ(copied.template resolve<formalism::Object>(0).value(), 1U);
     EXPECT_EQ(copied.template resolve<formalism::Object>(1).value(), 2U);
     EXPECT_NE(copied.template get<ObjectIndex>(1), in_source);
-    EXPECT_EQ(urd::copy(copied, target, storage), copied.index());
+    EXPECT_EQ(urd::copy(copied, target, storage).index(), copied.index());
 }
 
 /// A row builder copied into a sibling layer is built likewise: each object column's object copied as a child, its
@@ -950,7 +950,7 @@ TEST(YggdrasilTests, CopyOfARowBuilderNamesTheSameObjectsInASiblingLayer)
     auto built = urd::builder<Row<RepositoryTypesRelation>, ObjectRowRepository>();
     urd::assign(built.relation, relation);
     built.values = { ygg::encode_value(in_parent), ygg::encode_value(in_source) };
-    const auto copied = target.view(urd::copy(source.view(built), target, storage));
+    const auto copied = urd::copy(source.view(built), target, storage);
     EXPECT_EQ(&copied.context(), &target);
     EXPECT_EQ(copied.template resolve<formalism::Object>(0).index(), in_parent);
     EXPECT_EQ(copied.template resolve<formalism::Object>(1).value(), 2U);
@@ -973,7 +973,7 @@ TEST(YggdrasilTests, SeesAllObjectsOfASiblingWithoutItsOwn)
     EXPECT_TRUE(target.sees_all<formalism::Object>(source));
 
     const auto row = insert_values(source, relation, { ygg::encode_value(in_parent) }).first;
-    const auto copied = target.view(urd::copy(row, target, storage));
+    const auto copied = urd::copy(row, target, storage);
     EXPECT_EQ(copied.template resolve<formalism::Object>(0).index(), in_parent);
     EXPECT_EQ(target.own_size<formalism::Object>(), 0U);
 

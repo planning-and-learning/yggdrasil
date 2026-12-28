@@ -319,7 +319,7 @@ TEST(Nests, SeesItsOwnLayersOnly)
     EXPECT_FALSE(first.sees(second));
 }
 
-// A record of a kind a repository reaches through one it nests is not copied (urd::copy): its key where that one sees
+// A record of a kind a repository reaches through one it nests is not copied (urd::copy): its view where that one sees
 // the record's repository, else std::invalid_argument.
 TEST(Nests, CopiesNoRecordOfANestedKind)
 {
@@ -329,7 +329,7 @@ TEST(Nests, CopiesNoRecordOfANestedKind)
     const auto tag_view = fixture.tags->insert(tag).first;
     auto unused_storage = 0;
     static_assert(urd::ResolvesThrough<Items, urd::index<Tag>, Tags>);
-    EXPECT_EQ(urd::copy(tag_view, fixture.items, unused_storage), tag_view.index());
+    EXPECT_EQ(urd::copy(tag_view, fixture.items, unused_storage).index(), tag_view.index());
     auto elsewhere = Tags(fixture.names);
     const auto other_view = elsewhere.insert(tag).first;
     EXPECT_THROW((void) urd::copy(other_view, fixture.items, unused_storage), std::invalid_argument);

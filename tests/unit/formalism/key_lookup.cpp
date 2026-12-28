@@ -282,7 +282,7 @@ TEST(KeyLookup, ARowIsInternedFromItsBuilderAndReadByItsKey)
     // An owned row is copied as any row form: its relation copied, then its values stored under it there.
     auto target = Free();
     const auto copied = urd::copy(urd::resolve(content, repository), target, storage);
-    EXPECT_TRUE(std::ranges::equal(target[copied], row));
+    EXPECT_TRUE(std::ranges::equal(target[copied.index()], row));
 
     // Over a parent: its rows found through the child, the child's own numbered after them in its own slot.
     auto child = Free(&repository);

@@ -35,7 +35,7 @@ struct urd::copying<ygg::Relation<F>>
     template<typename V, typename To, typename Storage>
     static key_type into(const V& relation, To& to, Storage& storage)
     {
-        const auto copied = [&to, &storage](const auto& view) { return urd::copy(view, to, storage); };
+        const auto copied = [&to, &storage](const auto& view) { return urd::copy(view, to, storage).index(); };
         auto record = storage.template scratch<ygg::Relation<F>>();
         record->pool = urd::visit_view(relation.pool(), copied);
         auto columns = storage.template scratch<ygg::Columns>();  // its labels and types, in whatever form it holds them
