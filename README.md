@@ -46,7 +46,7 @@ Python packages that consume this native prefix should depend on:
 
 ```toml
 dependencies = [
-    "pyyggdrasil>=0.19.0,<0.20",
+    "pyyggdrasil>=0.20.0,<0.21",
 ]
 ```
 
